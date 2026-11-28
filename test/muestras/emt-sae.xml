@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<estimacion parada="7">
+  <solo_parada>
+    <bus>
+      <linea>19</linea>
+      <destino><![CDATA[La Malva-rosa]]></destino>
+      <minutos>4 min.</minutos>
+      <horaLlegada/>
+      <error/>
+    </bus>
+    <info/>
+    <bus>
+      <linea>95</linea>
+      <destino><![CDATA[La Marina]]></destino>
+      <minutos>11 min.</minutos>
+      <horaLlegada/>
+      <error/>
+    </bus>
+    <info/>
+    <bus>
+      <linea>92</linea>
+      <destino><![CDATA[La Malva-rosa]]></destino>
+      <minutos>15 min.</minutos>
+      <horaLlegada/>
+      <error/>
+    </bus>
+    <info/>
+    <bus>
+      <linea>19</linea>
+      <destino><![CDATA[La Malva-rosa]]></destino>
+      <minutos>25 min.</minutos>
+      <horaLlegada/>
+      <error/>
+    </bus>
+    <info/>
+    <bus>
+      <linea>95</linea>
+      <destino><![CDATA[La Marina]]></destino>
+      <minutos>26 min.</minutos>
+      <horaLlegada/>
+      <error/>
+    </bus>
+    <info/>
+  </solo_parada>
+  <parada_linea/>
+  <info/>
+</estimacion>

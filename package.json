@@ -1,0 +1,33 @@
+{
+  "name": "moute",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "data": "node tools/build-data.ts",
+    "deploy": "vite build && wrangler deploy"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.11.4",
+    "hono": "^4.13.23",
+    "maplibre-gl": "^6.20.0",
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.11",
+    "fflate": "^0.8.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  }
+}
