@@ -144,6 +144,7 @@ export function controlarVehiculos(d: Datos, mapa: Mapa) {
   if (!arrancado) {
     arrancado = true;
     cadaVisible(refrescarRT, REFRESCO_MS);
-    cadaVisible(pintar, 5000);
+    // Las estimadas se recalculan en el móvil (sin peticiones): cada segundo se mueven con fluidez.
+    cadaVisible(pintar, 1000);
   }
 }
