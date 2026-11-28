@@ -69,3 +69,8 @@ body.v .toque { width: 84px; height: 84px; margin: -42px 0 0 -42px; }
 body.v .acelerado { top: -52px; font-size: 28px; }
 body.v .nooficial { left: 0; right: 0; bottom: 34px; text-align: center; font-size: 26px; }
 /* La parte de abajo del móvil se corta con el borde (más pantalla visible para el texto). */
+
+/* Leyenda de vehículos (● ◐ ○) dibujada: Inter no tiene esos símbolos. */
+.pt { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 50%; border: 0.12em solid currentColor; vertical-align: -0.02em; margin: 0 0.12em 0 0.05em; }
+.pt.lleno { background: currentColor; }
+.pt.medio { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }

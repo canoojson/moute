@@ -27,8 +27,8 @@
 
     { "tipo": "app", "escena": "mapa", "desde": 4.5, "hasta": 16.5, "inicio": 1.0,
       "textos": [{ "desde": 4.5, "hasta": 16.5,
-        "es": { "ante": "Tiempo real", "titulo": "Todo el transporte, moviéndose en el mapa", "sub": "Metros, tranvías y buses de EMT, Metrovalencia y MetroBus.<br><b>●</b> GPS en directo · <b>◐</b> ajustado con los paneles · <b>○</b> según horario" },
-        "en": { "ante": "Real time", "titulo": "All of public transport, moving on the map", "sub": "Metros, trams and buses from EMT, Metrovalencia and MetroBus.<br><b>●</b> live GPS · <b>◐</b> adjusted with arrival boards · <b>○</b> timetable" } }] },
+        "es": { "ante": "Tiempo real", "titulo": "Todo el transporte, moviéndose en el mapa", "sub": "Metros, tranvías y buses de EMT, Metrovalencia y MetroBus.<br><b><i class=\"pt lleno\"></i></b> GPS en directo · <b><i class=\"pt medio\"></i></b> ajustado con los paneles · <b><i class=\"pt\"></i></b> según horario" },
+        "en": { "ante": "Real time", "titulo": "All of public transport, moving on the map", "sub": "Metros, trams and buses from EMT, Metrovalencia and MetroBus.<br><b><i class=\"pt lleno\"></i></b> live GPS · <b><i class=\"pt medio\"></i></b> adjusted with arrival boards · <b><i class=\"pt\"></i></b> timetable" } }] },
 
     { "tipo": "app", "escena": "parada", "desde": 16.5, "hasta": 26.5, "inicio": 0.3,
       "textos": [{ "desde": 16.5, "hasta": 26.5,

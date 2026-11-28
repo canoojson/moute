@@ -1,0 +1,187 @@
+{
+ "nombre": "Shorts / TikTok / Reels vertical",
+ "layout": "v",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 60,
+ "duracion": 59.5,
+ "fijos": {
+  "es": {
+   "lema": "Metro, tranvía y bus de València,<br>en directo y de puerta a puerta",
+   "ventajas": "Gratis · Sin registro · Funciona sin conexión",
+   "legal": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. Datos abiertos de horarios y paneles públicos de llegadas.",
+   "nooficial": "App no oficial · Capturas reales de moute.canoojson.dev",
+   "acelerado": "Acelerado ×{x}"
+  },
+  "en": {
+   "lema": "Valencia's metro, tram and buses,<br>live and door to door",
+   "ventajas": "Free · No sign-up · Works offline",
+   "legal": "Independent, unofficial app. Not affiliated with EMT València, FGV/Metrovalencia or ATMV/MetroBus. Open timetable data and public arrival boards.",
+   "nooficial": "Unofficial app · Real footage of moute.canoojson.dev",
+   "acelerado": "Sped up ×{x}"
+  }
+ },
+ "segmentos": [
+  {
+   "tipo": "intro",
+   "desde": 0,
+   "hasta": 3,
+   "srt": {
+    "es": "Mou-te: metro, tranvía y bus de València, en directo y de puerta a puerta",
+    "en": "Mou-te: Valencia's metro, tram and buses, live and door to door"
+   }
+  },
+  {
+   "tipo": "app",
+   "escena": "mapa",
+   "desde": 3,
+   "hasta": 12,
+   "inicio": 2,
+   "textos": [
+    {
+     "desde": 3,
+     "hasta": 12,
+     "es": {
+      "ante": "Tiempo real",
+      "titulo": "Todo el transporte, en el mapa",
+      "sub": "<b><i class=\"pt lleno\"></i></b> GPS · <b><i class=\"pt medio\"></i></b> ajustado con paneles · <b><i class=\"pt\"></i></b> horario"
+     },
+     "en": {
+      "ante": "Real time",
+      "titulo": "All of public transport, on the map",
+      "sub": "<b><i class=\"pt lleno\"></i></b> GPS · <b><i class=\"pt medio\"></i></b> adjusted with boards · <b><i class=\"pt\"></i></b> timetable"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "escena": "parada",
+   "desde": 12,
+   "hasta": 19.5,
+   "inicio": 0.3,
+   "textos": [
+    {
+     "desde": 12,
+     "hasta": 19.5,
+     "es": {
+      "ante": "Paradas",
+      "titulo": "Llegadas en directo en cada parada",
+      "sub": "Cuántos minutos faltan y si el tren o el bus <b>va con retraso</b>."
+     },
+     "en": {
+      "ante": "Stops",
+      "titulo": "Live arrivals at every stop",
+      "sub": "How many minutes to go, and whether your train or bus <b>is running late</b>."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "escena": "planificador",
+   "desde": 19.5,
+   "hasta": 42.5,
+   "inicio": 0.5,
+   "textos": [
+    {
+     "desde": 19.5,
+     "hasta": 25.3,
+     "es": {
+      "ante": "De puerta a puerta",
+      "titulo": "¿A dónde vas?",
+      "sub": "Escribe una dirección, un sitio o <b>un restaurante</b>."
+     },
+     "en": {
+      "ante": "Door to door",
+      "titulo": "Where are you going?",
+      "sub": "Type an address, a place or <b>a restaurant</b>."
+     }
+    },
+    {
+     "desde": 25.3,
+     "hasta": 32,
+     "es": {
+      "ante": "De puerta a puerta",
+      "titulo": "Las mejores combinaciones",
+      "sub": "Andando, metro, tranvía y bus, <b>con el tiempo real</b> de cada parada."
+     },
+     "en": {
+      "ante": "Door to door",
+      "titulo": "The best combinations",
+      "sub": "Walking, metro, tram and bus, <b>with live times</b> from every stop."
+     }
+    },
+    {
+     "desde": 32,
+     "hasta": 42.5,
+     "es": {
+      "ante": "De puerta a puerta",
+      "titulo": "Paso a paso, dibujado en el mapa",
+      "sub": "Del Mercat Central a la playa: dónde subir, dónde bajar y cuánto andar."
+     },
+     "en": {
+      "ante": "Door to door",
+      "titulo": "Step by step, drawn on the map",
+      "sub": "From Mercat Central to the beach: where to get on, where to get off and how far to walk."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "escena": "avisos",
+   "desde": 42.5,
+   "hasta": 48.5,
+   "inicio": 2,
+   "textos": [
+    {
+     "desde": 42.5,
+     "hasta": 48.5,
+     "es": {
+      "ante": "Avisos",
+      "titulo": "Incidencias y desvíos al momento",
+      "sub": "Los avisos de los tres operadores en un solo sitio. Las rutas <b>los tienen en cuenta</b>."
+     },
+     "en": {
+      "ante": "Alerts",
+      "titulo": "Disruptions and diversions, as they happen",
+      "sub": "Alerts from all three operators in one place. Your routes <b>take them into account</b>."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "escena": "sinconexion",
+   "desde": 48.5,
+   "hasta": 54.5,
+   "inicio": 2.5,
+   "textos": [
+    {
+     "desde": 48.5,
+     "hasta": 54.5,
+     "es": {
+      "ante": "Sin conexión",
+      "titulo": "Sin cobertura, también",
+      "sub": "Horarios y rutas guardados en el móvil. Y se instala como <b>una app más</b>."
+     },
+     "en": {
+      "ante": "Offline",
+      "titulo": "No signal? No problem",
+      "sub": "Timetables and routes stored on your phone. And it installs <b>like any other app</b>."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "desde": 54.5,
+   "hasta": 59.5,
+   "srt": {
+    "es": "Mou-te · moute.canoojson.dev · Gratis, sin registro y funciona sin conexión. App no oficial.",
+    "en": "Mou-te · moute.canoojson.dev · Free, no sign-up and works offline. Unofficial app."
+   }
+  }
+ ]
+}

@@ -35,7 +35,7 @@ tools/vias-fgv.ts        Vías reales de Metrovalencia desde OpenStreetMap (el G
 shared/raptor.ts         Planificador RAPTOR con retrasos, cancelaciones, paradas cerradas, tramos cortados y líneas suspendidas
 shared/planificador.ts   Puerta a puerta: paradas cercanas, varias opciones, «llegar a las…»
 shared/tiempo-real.ts    Empareja llegadas en directo con el horario; convierte avisos en cortes
-worker/index.ts          Worker (Hono): /api/llegadas, /api/vehiculos, /api/avisos, /api/buscar, /api/inverso, /api/pie
+worker/index.ts          Worker (Hono): /api/llegadas, /api/llegadas/lote, /api/vehiculos, /api/avisos, /api/buscar, /api/inverso, /api/pie
 worker/rt/parsers.ts     Lectura de las respuestas de cada operadora
 src/                     PWA (Preact + MapLibre + OpenFreeMap); el planificador corre en un Web Worker
 .github/workflows/datos.yml   Action diario: horarios nuevos → tests → despliegue (solo si cambian)
@@ -50,6 +50,38 @@ Decisiones importantes:
   3. Empareja cada llegada con su viaje y recalcula: aplica retrasos y descarta los viajes que, según el panel, no van a pasar.
   4. Los avisos de «corte» que citan dos estaciones de la línea se convierten en un tramo cortado, y los de suspensión total, en una línea suspendida.
 - **Versión de datos = hash del contenido.** Si las operadoras no publican nada nuevo, la versión no cambia y el Action no redespliega.
+
+## Capacidad en Cloudflare (peticiones)
+
+El plan gratuito de Workers da **100.000 peticiones al día, compartidas con todas las apps de la cuenta**; si se agotan, todos los Workers fallan hasta las 00:00 UTC. Solo cuentan las peticiones a `/api/*`: la app, los horarios y el mapa son estáticos y no cuentan. Las consultas que el Worker hace a las operadoras tampoco cuentan como peticiones (son subpeticiones, máximo 50 por petición).
+
+Para gastar poco:
+- **`/api/llegadas/lote?p=fgv:70,emt:2219,…`**: hasta 16 paneles en una sola petición. El Worker los pide en paralelo con la caché compartida de 20 s, corta cada estación a los **3 s** (el lote sale con las demás y la lenta llena la caché igualmente con `waitUntil`) y responde con `ms`. Lo usan el ajuste de vehículos y el planificador. La ficha de una parada sigue con su petición propia (`/api/llegadas/:op/:cod`), que es rápida.
+- **Pausa en segundo plano** (`src/lib/visible.ts`): con la app oculta o la pantalla bloqueada no se pide nada; al volver se pone al día enseguida.
+- Intervalos: vehículos cada 20 s, paneles de ajuste cada 40 s, ficha de parada cada 20 s, avisos cada 2 min, planificador «salir ahora» cada minuto. Las posiciones estimadas se recalculan en el móvil cada segundo (sin peticiones; ~2 ms con la CPU 4× más lenta).
+
+**Medido en producción** el sábado 28-11-2026 hacia las 17:10 (antes) y las 18:00 (después), 120 s por pantalla, con `promo/scripts/medir-peticiones.mjs`:
+
+| Pantalla | Antes (pet./min) | Después (pet./min) |
+|---|---:|---:|
+| Mapa general | 22,5 | 4,5 |
+| Ficha de parada de metro (Colón) | 25,5 | 4,5 |
+| Ficha de parada de EMT (Ajuntament) | 31,5 | 7,5 |
+| Ficha de línea (metro L1) | 10,5 | 1,5 |
+| Planificador «salir ahora» | 49 | 8,5 |
+| App en segundo plano | 22,5 | **0** |
+
+**El lote** (9 estaciones de metro, desde casa con `curl`): sin caché 0,85–0,98 s en total (754–803 ms dentro del Worker, 9/9 correctas); con caché 0,08–0,09 s (0–13 ms en el Worker). Antes, los 9 paneles costaban 9 peticiones (1,4 s en paralelo, 6,2 s en serie).
+
+**Cuánto uso cabe al día:** con una media de ~5,5 peticiones por minuto de uso activo (mezcla de mapa, paradas y planificador), las 100.000 peticiones dan para **~18.000 minutos de uso al día** (antes ~3.300 con ~30/min), es decir, unas 6.000 personas usándola 3 minutos. Si las otras apps de la cuenta gastan, por ejemplo, 20.000 al día, quedan ~14.500 minutos. 100 personas con la app abierta a la vez gastarían el día en unas 3 horas (antes, 35 minutos). Si se queda corto, **Workers Paid (5 $/mes)** quita el corte diario: lo decide y lo contrata Sergio (apuntarlo aquí si se hace).
+
+## Tour de bienvenida
+
+- La primera vez que alguien abre la pantalla de inicio sale un recorrido de 7 pasos sobre la propia interfaz (`src/views/Tour.tsx`): bienvenida, mapa y leyenda ● ◐ ○, buscador y paradas, planificador, casa/trabajo/favoritos, avisos, y sin conexión/instalar.
+- «Siguiente», «Atrás» y «Saltar» (teclado: Esc salta, flechas avanzan). **Terminarlo o saltarlo cuentan igual**: se guarda en `localStorage` con la clave **`moute.tour.v1`** (`{"motivo":"terminado"|"saltado","t":…}`) y no vuelve a salir en ese dispositivo.
+- Se puede repetir con «❓ Ver el tour» (pie de la pantalla de inicio y «Sobre Mou-te»). Si no hay almacenamiento local (modo privado estricto), no se ofrece solo, para no salir en cada visita.
+- **Cambiar los pasos:** editar `PASOS` en `src/views/Tour.tsx` (título, texto y `objetivo`, un selector CSS del elemento a señalar; sin objetivo, la tarjeta sale centrada). Si se cambia mucho y se quiere que lo vuelva a ver todo el mundo, subir la clave a `moute.tour.v2` en `src/lib/tour.ts`.
+- Lógica y tests: `src/lib/tour.ts`, `test/tour.test.ts`.
 
 ## Mantenimiento (automático)
 
@@ -67,7 +99,7 @@ Decisiones importantes:
 npm install
 node tools/build-data.ts          # genera public/data (añade --offline para reutilizar ./cache)
 npm run dev                       # http://localhost:5173
-npm test                          # 36 tests
+npm test                          # 59 tests
 npm run typecheck
 node tools/ruta.ts 39.4845,-0.36 39.4627,-0.3745 20261130 08:30   # probar una ruta en la terminal
 node tools/verificar.ts           # los 10 trayectos de VERIFICACION.md
@@ -84,7 +116,7 @@ npm run deploy                    # compila y despliega desde aquí (usa tu sesi
 2. **Fuentes no oficiales.** El tiempo real de las 3 operadoras y los avisos salen de las webs de cada una (ver DATOS.md), porque no hay datos abiertos. Funcionan, pero pueden cambiar sin aviso. Si un día dejan de responder, la app no se rompe: muestra el horario y lo indica.
 3. **Limitaciones conocidas** (no se pueden arreglar sin datos que no existen):
    - **Posiciones de EMT:** solo hay GPS de las líneas que publica el Ayuntamiento (unas 15–20 a la vez). El resto se ven «estimadas».
-   - **Metrovalencia** no publica la posición de los trenes: se estiman con el horario y se corrigen con el retraso de los paneles de llegada. En la vista general se consultan 9 estaciones clave; en la ficha de una línea, unas 5 de esa línea. Los trenes que no tienen ningún panel consultado por delante (por ejemplo, en el último tramo hacia la cabecera) se quedan con el horario.
+   - **Metrovalencia** no publica la posición de los trenes: se estiman con el horario y se corrigen con el retraso de los paneles de llegada. En la vista general se consultan hasta 14 estaciones clave y en la ficha de una línea unas 5, todas en una sola petición por lote. Los trenes que no tienen ningún panel consultado por delante (por ejemplo, en el último tramo hacia la cabecera) se quedan con el horario.
    - **Avisos de MetroBus:** solo los publica Met Go. AVSA, Edetania, Fernanbus, Herca y Buñol no tienen avisos estructurados.
    - **Cortes de servicio:** se detectan leyendo el texto de los avisos. Si una operadora escribe un corte de forma rara, la opción saldrá como «afectada por incidencia», pero no se evitará el tramo.
    - **«No pasa»:** se deduce cuando el panel en directo anuncia un viaje programado más tarde y no el anterior. Es una deducción, no un dato oficial.
