@@ -20,11 +20,12 @@ export function Info() {
       <h3>Tiempo real</h3>
       <ul class="lista-info">
         <li><strong>EMT</strong>: llegadas del sistema SAE de su visor web; posición de los autobuses del servicio de seguimiento del Ayuntamiento (solo las líneas que publican GPS).</li>
-        <li><strong>Metrovalencia</strong>: próximas llegadas de su web. No hay posiciones públicas de los trenes: se muestran <em>estimadas</em> según el horario.</li>
+        <li><strong>Metrovalencia</strong>: próximas llegadas de su web. No hay posiciones públicas de los trenes: se <em>estiman</em> con el horario y se corrigen con el retraso que anuncian los paneles de las estaciones.</li>
         <li><strong>MetroBus</strong>: estimaciones de llegada y posición de los autobuses de la web Met Go, cuando las publica.</li>
         <li>Estas fuentes no son datos abiertos oficiales: si fallan, la app usa el horario programado y lo indica.</li>
       </ul>
-      <p>Iconos: <span class="directo"><i /></span> en directo · 🕒 programado · ◌ posición estimada · ⚠ afectado por incidencia.</p>
+      <p>Iconos: <span class="directo"><i /></span> en directo · 🕒 programado · ⚠ afectado por incidencia.</p>
+      <p>Vehículos en el mapa: ● posición real (GPS) · ◐ estimada y ajustada con el retraso de los paneles en directo · ○ estimada solo con el horario.</p>
       <h3>Privacidad</h3>
       <p>No hay cuentas ni registro. Tus favoritos, lugares guardados y recientes se quedan en este dispositivo. Tu ubicación solo se usa en tu móvil para calcular rutas; las búsquedas de direcciones pasan por nuestro servidor (sin guardar quién las hace) hacia OpenStreetMap.</p>
       <h3>Créditos</h3>

@@ -21,7 +21,10 @@ Transporte público de València en una sola app: **EMT, Metrovalencia (metro y 
 Cómo se marca cada dato:
 - **Verde latiendo:** en directo.
 - **🕒:** programado (horario oficial).
-- **Círculo hueco en el mapa:** posición estimada según el horario.
+- **Vehículos en el mapa:**
+  - ● Relleno: posición real (GPS).
+  - ◐ Semirrelleno: estimada y corregida con el retraso que anuncian los paneles de llegada en directo.
+  - ○ Hueco: estimada solo con el horario.
 - **⚠:** afectado por una incidencia.
 
 ## Cómo está hecho
@@ -81,7 +84,7 @@ npm run deploy                    # compila y despliega desde aquí (usa tu sesi
 2. **Fuentes no oficiales.** El tiempo real de las 3 operadoras y los avisos salen de las webs de cada una (ver DATOS.md), porque no hay datos abiertos. Funcionan, pero pueden cambiar sin aviso. Si un día dejan de responder, la app no se rompe: muestra el horario y lo indica.
 3. **Limitaciones conocidas** (no se pueden arreglar sin datos que no existen):
    - **Posiciones de EMT:** solo hay GPS de las líneas que publica el Ayuntamiento (unas 15–20 a la vez). El resto se ven «estimadas».
-   - **Metrovalencia** no publica la posición de los trenes: siempre se ven estimados.
+   - **Metrovalencia** no publica la posición de los trenes: se estiman con el horario y se corrigen con el retraso de los paneles de llegada. En la vista general se consultan 9 estaciones clave; en la ficha de una línea, unas 5 de esa línea. Los trenes que no tienen ningún panel consultado por delante (por ejemplo, en el último tramo hacia la cabecera) se quedan con el horario.
    - **Avisos de MetroBus:** solo los publica Met Go. AVSA, Edetania, Fernanbus, Herca y Buñol no tienen avisos estructurados.
    - **Cortes de servicio:** se detectan leyendo el texto de los avisos. Si una operadora escribe un corte de forma rara, la opción saldrá como «afectada por incidencia», pero no se evitará el tramo.
    - **«No pasa»:** se deduce cuando el panel en directo anuncia un viaje programado más tarde y no el anterior. Es una deducción, no un dato oficial.

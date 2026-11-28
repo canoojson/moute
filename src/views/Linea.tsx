@@ -73,6 +73,7 @@ export function LineaVista({ id }: { id: string }) {
       {rv && (
         <p class="nota vehic">
           {rv.directo > 0 ? <><Directo /> {rv.directo} {rv.directo === 1 ? 'vehículo' : 'vehículos'} en el mapa con su posición real</>
+            : rv.estimados > 0 && rv.ajustados > 0 ? <>◐ {rv.estimados} en circulación · {rv.ajustados} con la posición ajustada con los paneles de llegada en directo (esta línea no publica GPS)</>
             : rv.estimados > 0 ? <>◌ {rv.estimados} en circulación según horario (posición estimada: esta línea no publica GPS)</>
             : 'Ahora mismo no hay vehículos en circulación.'}
         </p>

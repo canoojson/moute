@@ -130,14 +130,15 @@ export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
       m.addLayer({ id: 'vehiculos', type: 'circle', source: 'vehiculos',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 5, 15, 11],
-          'circle-color': ['case', ['==', ['get', 'estimado'], 1], fondo, ['get', 'color']],
+          // Real: relleno con borde blanco. Ajustado con paneles: semirrelleno. Solo horario: hueco.
+          'circle-color': ['case', ['==', ['get', 'ajustado'], 1], ['get', 'color'], ['==', ['get', 'estimado'], 1], fondo, ['get', 'color']],
           'circle-stroke-color': ['case', ['==', ['get', 'estimado'], 1], ['get', 'color'], '#ffffff'],
           'circle-stroke-width': ['case', ['==', ['get', 'estimado'], 1], 2.5, 2],
-          'circle-opacity': ['case', ['==', ['get', 'estimado'], 1], 0.85, 1],
+          'circle-opacity': ['case', ['==', ['get', 'ajustado'], 1], 0.45, ['==', ['get', 'estimado'], 1], 0.85, 1],
         } });
       m.addLayer({ id: 'vehiculos-txt', type: 'symbol', source: 'vehiculos', minzoom: 11.5,
         layout: { 'text-field': ['get', 'corto'], 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 8, 15, 11], 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': true },
-        paint: { 'text-color': ['case', ['==', ['get', 'estimado'], 1], ['get', 'color'], ['get', 'texto']] } });
+        paint: { 'text-color': ['case', ['==', ['get', 'ajustado'], 1], oscuro() ? '#ffffff' : '#111111', ['==', ['get', 'estimado'], 1], ['get', 'color'], ['get', 'texto']] } });
 
       for (const capa of ['paradas-bus', 'paradas-rail']) {
         m.on('click', capa, (e: MapLayerMouseEvent) => { if (alPunto) return; const f = e.features?.[0]; if (f) alParada(f.properties!.i as number); });
