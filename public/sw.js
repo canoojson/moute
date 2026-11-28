@@ -78,6 +78,12 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.host === 'tiles.openfreemap.org') {
-    e.respondWith(cachePrimero(req, TESELAS).finally(() => { podarTeselas(); }));
+    // Teselas, iconos y tipografías no cambian (van en rutas con fecha): caché primero.
+    // El estilo y la descripción del mapa sí cambian cuando OpenFreeMap publica versión: red primero.
+    if (/\.(pbf|png|json)$/.test(url.pathname) && /\/(\d{8}_|sprites\/|fonts\/)/.test(url.pathname)) {
+      e.respondWith(cachePrimero(req, TESELAS).finally(() => { podarTeselas(); }));
+    } else {
+      e.respondWith(redPrimero(req, TESELAS));
+    }
   }
 });

@@ -1,5 +1,12 @@
 # Plan: «Mou-te» — transporte público de Valencia todo en uno (PWA)
 
+> **Cambios acordados después de aprobar el plan (2026-11-28):**
+> - Sin R2: los horarios van como archivos estáticos de la app (1,2 MB comprimidos).
+> - La actualización diaria la hace un GitHub Action (nada en el PC de Sergio). Abre un issue si un horario caduca en menos de 7 días.
+> - Las incidencias, los desvíos y el tiempo real dentro del planificador pasaron de la fase F5 a la meta principal (están hechos).
+> - Fuente de MetroBus encontrada: el GTFS público de la ATMV (ver DATOS.md).
+> - Los trazados de Metrovalencia salen de OpenStreetMap, porque el GTFS de FGV solo trae un punto por estación.
+
 ## Contexto
 Sergio quiere una app tipo finanzas (PWA en Cloudflare), pero de transporte: horarios de **Metrovalencia (metro + tranvía), EMT y MetroBus** en una sola app, con **posición en tiempo real** de los vehículos (buses seguro, metros si hay datos), y con lo que la diferencia: un **planificador puerta a puerta**. El usuario pone a dónde va (dirección, local, restaurante o coordenadas) y la app le da todas las combinaciones en transporte público, paso a paso. Se empieza por Valencia y más adelante se amplía (Cercanías, Valenbisi, otras ciudades).
 
