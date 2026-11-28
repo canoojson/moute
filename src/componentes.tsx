@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { Linea } from '../shared/datos.ts';
-import { fmtHora } from '../shared/datos.ts';
-import type { Aviso } from '../shared/tiempo-real.ts';
+import { ahoraMadrid, fmtHora } from '../shared/datos.ts';
+import { avisoVigente, type Aviso } from '../shared/tiempo-real.ts';
 
 export function ChipLinea({ l, grande, onClick }: { l: Linea; grande?: boolean; onClick?: () => void }) {
   const txt = l.op === 'fgv' ? (l.tipo === 0 ? `T${l.corto}` : `L${l.corto}`) : l.corto;
@@ -54,7 +54,7 @@ export function TarjetaAviso({ a, lineas }: { a: Aviso; lineas?: ComponentChildr
       {a.texto && <p>{a.texto.length > 320 ? `${a.texto.slice(0, 320)}…` : a.texto}</p>}
       <div class="aviso-pie">
         {lineas}
-        {a.desde && <small>Desde {a.desde}</small>}
+        {a.desde && <small>{avisoVigente(a, ahoraMadrid().dia) ? `Desde ${a.desde}` : `A partir del ${a.desde}`}</small>}
         {a.url && <a href={a.url} target="_blank" rel="noopener">Ver en la web ↗</a>}
       </div>
     </article>

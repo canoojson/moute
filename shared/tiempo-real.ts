@@ -158,11 +158,22 @@ export function overlayDesde(resultados: { emparejadas: Emparejada[]; cancelados
  * - «corte» sin estaciones identificables y que parece de toda la línea → línea suspendida.
  * Devuelve también qué líneas tienen avisos (para marcar opciones como «afectado por incidencia»).
  */
-export function restriccionesDeAvisos(red: Red, tt: Tt, avisos: Aviso[]): { overlay: Overlay; afectadas: Map<number, Aviso[]> } {
+/**
+ * ¿Está ya en vigor el aviso el día `hoy` (AAAAMMDD)? Los que anuncian algo futuro («Desde 04/12/2026»)
+ * se ven en la lista de avisos, pero no deben marcar como afectada una ruta de hoy.
+ */
+export function avisoVigente(a: Aviso, hoy?: string): boolean {
+  const m = a.desde ? /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(a.desde.trim()) : null;
+  if (!m || !hoy) return true;
+  return `${m[3]}${m[2].padStart(2, '0')}${m[1].padStart(2, '0')}` <= hoy;
+}
+
+export function restriccionesDeAvisos(red: Red, tt: Tt, avisos: Aviso[], hoy?: string): { overlay: Overlay; afectadas: Map<number, Aviso[]> } {
   const afectadas = new Map<number, Aviso[]>();
   const tramos = new Map<number, Set<string>>();
   const suspendidas = new Set<number>();
   for (const a of avisos) {
+    if (!avisoVigente(a, hoy)) continue;
     const lineas = red.lineas.map((l, i) => [l, i] as const).filter(([l]) => l.op === a.op && a.lineas.some((x) => normLinea(x) === normLinea(l.corto)));
     for (const [, i] of lineas) afectadas.set(i, [...(afectadas.get(i) ?? []), a]);
     if (a.gravedad !== 'corte') continue;

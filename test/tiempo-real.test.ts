@@ -59,6 +59,15 @@ describe('avisos → restricciones', () => {
     expect(q(0, 1)[0].llega).toBe(h('08:05'));
   });
 
+  it('un aviso que aún no ha empezado no afecta a las rutas de hoy', () => {
+    const futuro = { ...aviso('Servicio interrumpido entre Blasco Ibáñez y Colón', ['19']), desde: '04/12/2026' };
+    const hoy = restriccionesDeAvisos(red, tt, [futuro], '20261128');
+    expect(hoy.afectadas.size).toBe(0);
+    expect(hoy.overlay.tramos?.size ?? 0).toBe(0);
+    expect(restriccionesDeAvisos(red, tt, [futuro], '20261204').afectadas.get(0)).toHaveLength(1);
+    expect(restriccionesDeAvisos(red, tt, [{ ...futuro, desde: '28/11/2026' }], '20261128').afectadas.get(0)).toHaveLength(1);
+  });
+
   it('suspensión de toda la línea', () => {
     const { overlay } = restriccionesDeAvisos(red, tt, [aviso('Línea 32 sin servicio por huelga', ['32'])]);
     expect(overlay.lineasSuspendidas?.has(1)).toBe(true);

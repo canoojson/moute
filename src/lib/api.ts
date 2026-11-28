@@ -2,7 +2,7 @@
 import { computed, signal } from '@preact/signals';
 import type { Aviso, RespuestaLlegadas, VehiculoRT } from '../../shared/tiempo-real.ts';
 import { restriccionesDeAvisos } from '../../shared/tiempo-real.ts';
-import type { Operador } from '../../shared/datos.ts';
+import { ahoraMadrid, type Operador } from '../../shared/datos.ts';
 import { datos } from './datos';
 
 async function json<T>(url: string, init?: RequestInit): Promise<T> {
@@ -50,7 +50,7 @@ export async function refrescarAvisos() {
 export const restricciones = computed(() => {
   const d = datos.value;
   if (!d) return null;
-  return restriccionesDeAvisos(d.red, d.tt, avisos.value);
+  return restriccionesDeAvisos(d.red, d.tt, avisos.value, ahoraMadrid().dia);
 });
 
 export function avisosDeLinea(linea: number): Aviso[] {
