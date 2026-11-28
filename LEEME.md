@@ -60,7 +60,7 @@ Para gastar poco:
 - **Pausa en segundo plano** (`src/lib/visible.ts`): con la app oculta o la pantalla bloqueada no se pide nada; al volver se pone al día enseguida.
 - Intervalos: vehículos cada 20 s, paneles de ajuste cada 40 s, ficha de parada cada 20 s, avisos cada 2 min, planificador «salir ahora» cada minuto. Las posiciones estimadas se recalculan en el móvil cada segundo (sin peticiones; ~2 ms con la CPU 4× más lenta).
 
-**Medido en producción** el sábado 28-11-2026 hacia las 17:10 (antes) y las 17:35 (después), 120 s por pantalla, con `promo/scripts/medir-peticiones.mjs`:
+**Medido en producción** el sábado 28-11-2026 hacia las 17:10 (antes) y las 17:35 (después), con servicio, **con el mismo método las dos veces**: `promo/scripts/medir-peticiones.mjs`, las mismas pantallas y trayectos, 15 s de carga sin contar y 120 s contando por pantalla (resultados brutos en `promo/medida-despues.txt`):
 
 | Pantalla | Antes (pet./min) | Después (pet./min) |
 |---|---:|---:|

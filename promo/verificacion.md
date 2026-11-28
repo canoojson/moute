@@ -54,3 +54,17 @@ Subtítulos:
 - SRT: castellano e inglés revisados; sus tiempos salen de la misma línea de tiempo que los textos en pantalla.
 - `.gitignore`: `promo/out`, `promo/render`, `promo/node_modules` y `promo/assets` ignorados (`git check-ignore -v` comprobado). En git solo están scripts, líneas de tiempo, compositor y documentación.
 - Medidas de peticiones «antes» y «después» hechas con el mismo script (`scripts/medir-peticiones.mjs`, 120 s por pantalla, mismas pantallas y trayectos), el mismo día, en producción y con servicio (17:10 y 17:35).
+
+## Revisión automática de TODOS los fotogramas
+
+Se puntuó el cambio entre cada fotograma y el anterior en los 7 vídeos (`ffmpeg … select='gte(scene,0)',metadata=print:key=lavfi.scene_score`: 14.730 fotogramas). Ninguno supera 0,25 (un corte de escena suele pasar de 0,3); el máximo es 0,093. Los 3 mayores saltos de cada vídeo se extrajeron (fotograma anterior y posterior) y se revisaron a mano: son el desplazamiento de la lista de avisos, el toque en la sugerencia y en la ruta del planificador y los fundidos hacia el cierre. Sin parpadeos, saltos de imagen ni pantallas de carga.
+
+| Vídeo | Mayores saltos (t, puntuación) |
+|---|---|
+| YouTube | 32,20 s (0,055) · 28,70 s (0,048) · 5,47 s (0,034) |
+| Vertical | 46,50 s (0,093) · 43,00 s (0,081) · 35,00 s (0,045) |
+| Clip avisos | 8,20 s (0,093) · 4,70 s (0,081) · 5,32 s (0,028) |
+| Clip metro | 13,65 s (0,008) · 2,62 s (0,008) · 13,92 s (0,008) |
+| Clip planificador | 18,00 s (0,045) · 12,50 s (0,042) · 5,60 s (0,041) |
+| Clip sin conexión | 6,70 s (0,036) · 11,92 s (0,009) · 11,58 s (0,007) |
+| Clip tiempo real | 17,20 s (0,040) · 20,42 s (0,009) · 20,15 s (0,008) |
