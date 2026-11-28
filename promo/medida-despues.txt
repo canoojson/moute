@@ -1,2 +1,15 @@
 {"nombre":"Mapa general","total":9,"porMin":4.5,"porRuta":{"/api/vehiculos":3,"/api/llegadas":1,"/api/avisos":0.5}}
 {"nombre":"Ficha de parada (Colón, metro)","total":9,"porMin":4.5,"porRuta":{"/api/llegadas":4,"/api/avisos":0.5}}
+{"nombre":"Ficha de parada (EMT, Ajuntament)","total":15,"porMin":7.5,"porRuta":{"/api/vehiculos":3,"/api/llegadas":4,"/api/avisos":0.5}}
+{"nombre":"Ficha de línea (metro L1)","total":3,"porMin":1.5,"porRuta":{"/api/llegadas":1,"/api/avisos":0.5}}
+{"nombre":"Planificador «salir ahora» (Parc Científic → Plaça de l'Ajuntament)","total":17,"porMin":8.5,"porRuta":{"/api/vehiculos":4,"/api/llegadas":4,"/api/avisos":0.5}}
+{"nombre":"Mapa general — en segundo plano","total":0,"porMin":0,"porRuta":{}}
+
+| Pantalla | Peticiones/min | Desglose (/min) |
+|---|---:|---|
+| Mapa general | 4.5 | /api/vehiculos 3, /api/llegadas 1, /api/avisos 0.5 |
+| Ficha de parada (Colón, metro) | 4.5 | /api/llegadas 4, /api/avisos 0.5 |
+| Ficha de parada (EMT, Ajuntament) | 7.5 | /api/vehiculos 3, /api/llegadas 4, /api/avisos 0.5 |
+| Ficha de línea (metro L1) | 1.5 | /api/llegadas 1, /api/avisos 0.5 |
+| Planificador «salir ahora» (Parc Científic → Plaça de l'Ajuntament) | 8.5 | /api/vehiculos 4, /api/llegadas 4, /api/avisos 0.5 |
+| Mapa general — en segundo plano | 0 | — |
