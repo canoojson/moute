@@ -5,3 +5,6 @@ dist
 *.tsbuildinfo
 /cache
 public/data
+promo/out
+promo/render
+promo/node_modules
