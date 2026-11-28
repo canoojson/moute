@@ -113,6 +113,7 @@ h2, h3, h4 { margin: 0; }
 .vacio, .nota { color: var(--tenue); font-size: 14px; margin: 8px 0; }
 .nota { font-size: 13px; }
 .error { color: var(--rojo); }
+.error .boton { margin-top: 8px; }
 .cargando { color: var(--tenue); display: flex; align-items: center; gap: 8px; }
 .spinner { width: 16px; height: 16px; border: 2px solid var(--fondo3); border-top-color: var(--acento); border-radius: 50%; animation: gira 0.8s linear infinite; display: inline-block; vertical-align: middle; }
 .spinner.peq { width: 12px; height: 12px; }

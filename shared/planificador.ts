@@ -62,11 +62,20 @@ export function planificar(tt: Tt, paradas: Parada[], q: ConsultaPlan): Itinerar
     return conVeh.length ? Math.max(t + 60, Math.min(...conVeh.map((x) => x.sale)) + 60) : null;
   };
   if (q.modo === 'salir') {
+    // El paseo directo va aparte: si se le pasa a RAPTOR, su llegada sirve de cota y descarta el
+    // transporte que llega algo más tarde (p. ej. un tranvía entre dos paradas cercanas), y sin
+    // ningún vehículo en la primera vuelta el barrido de salidas se cortaba ahí.
     let t: number | null = q.hora;
     for (let i = 0; i < 8 && t !== null && t <= q.hora + 3 * 3600; i++) {
-      const r = raptor(tt, { dia: q.dia, salida: t, origen, destino, overlay: q.overlay, pieDirecto: i === 0 ? pieDirecto : undefined });
+      const r = raptor(tt, { dia: q.dia, salida: t, origen, destino, overlay: q.overlay });
       añadir(r);
       t = siguiente(r, t);
+    }
+    if (pieDirecto) {
+      añadir([{
+        sale: q.hora, llega: q.hora + pieDirecto.seg, viajes: 0, pie: pieDirecto.metros,
+        tramos: [{ tipo: 'pie', desde: null, hasta: null, sale: q.hora, llega: q.hora + pieDirecto.seg, metros: pieDirecto.metros }],
+      }]);
     }
   } else {
     // «Llegar a las…»: primero estimamos cuánto se tarda y luego barremos salidas hasta pasarnos de la hora.
@@ -95,6 +104,8 @@ export function planificar(tt: Tt, paradas: Parada[], q: ConsultaPlan): Itinerar
   lista = lista.filter((it) => { const k = ruta(it); const n = porRuta.get(k) ?? 0; porRuta.set(k, n + 1); return n < 2; });
   // El paseo solo merece la pena si no es mucho peor que la mejor opción en transporte.
   const mejorTp = lista.find((x) => x.viajes > 0);
-  lista = lista.filter((x) => x.viajes > 0 || !mejorTp || x.llega - x.sale <= (mejorTp.llega - mejorTp.sale) * 1.6 || x.pie < 1200);
+  // En «salir» cuenta lo que se tarda desde la hora pedida (la espera al vehículo también cuenta).
+  const durTp = (x: Itinerario) => x.llega - (q.modo === 'salir' ? q.hora : x.sale);
+  lista = lista.filter((x) => x.viajes > 0 || !mejorTp || x.llega <= mejorTp.llega || x.llega - x.sale <= durTp(mejorTp) * 1.6 || x.pie < 1200);
   return lista.slice(0, 6);
 }

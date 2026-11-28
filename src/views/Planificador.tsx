@@ -9,7 +9,7 @@ import { almacen, apuntarReciente, guardarLugar, type LugarGuardado } from '../l
 import { buscarLugares, nombreDeLugar, rutaPie, type Lugar } from '../lib/api';
 import { datos, hoyMadrid } from '../lib/datos';
 import { pedirPosicion, posicion } from '../lib/geo';
-import { planificarTR, type Opcion } from '../lib/plan';
+import { planificarTR, type FasePlan, type Opcion } from '../lib/plan';
 import { ruta, volver } from '../lib/ruta';
 import { lineasPlan } from '../lib/vehiculos';
 import { hoja, mapa } from '../App';
@@ -47,7 +47,7 @@ export function Planificador() {
   const hora = useSignal(hhmm(ahoraMadrid().seg + 600));
   const fecha = useSignal(hoyMadrid());
   const opciones = useSignal<Opcion[] | null>(null);
-  const fase = useSignal<'horario' | 'directo' | null>(null);
+  const fase = useSignal<FasePlan | null>(null);
   const calculando = useSignal(false);
   const error = useSignal<string | null>(null);
   const elegida = useSignal<number | null>(null);
@@ -83,9 +83,11 @@ export function Planificador() {
     });
   }, [eligiendo.value]);
 
+  const turno = useRef(0);
   async function calcular() {
     const o = origen.value, de = destino.value;
     if (!o || !de) return;
+    const mio = ++turno.current; // si llega otro cálculo después, este ya no pinta nada
     calculando.value = true; error.value = null; elegida.value = null; pies.value = new Map();
     const ahora = ahoraMadrid();
     const q = {
@@ -95,11 +97,13 @@ export function Planificador() {
       modo: modo.value === 'llegar' ? 'llegar' as const : 'salir' as const,
     };
     try {
-      await planificarTR(d, q, (ops, f) => { opciones.value = ops; fase.value = f; calculando.value = false; });
+      await planificarTR(d, q, (ops, f) => { if (mio !== turno.current) return; opciones.value = ops; fase.value = f; calculando.value = false; });
     } catch (e) {
+      if (mio !== turno.current) return;
       error.value = String((e as Error).message ?? e);
+      opciones.value = null; fase.value = null;
     } finally {
-      calculando.value = false;
+      if (mio === turno.current) calculando.value = false;
     }
   }
 
@@ -186,13 +190,21 @@ export function Planificador() {
         </>
       )}
 
-      {error.value && <p class="error">No se ha podido calcular la ruta: {error.value}</p>}
+      {error.value && !calculando.value && (
+        <div class="error" role="alert">
+          <p>No se ha podido calcular la ruta ({error.value}). Comprueba la conexión y vuelve a intentarlo.</p>
+          <button class="boton" onClick={() => calcular()}>Reintentar</button>
+        </div>
+      )}
       {calculando.value && !ops && <p class="cargando"><span class="spinner" /> Buscando combinaciones…</p>}
 
       {!sel && ops && (
         <>
           <p class="nota fase">
-            {fase.value === 'directo' ? <><Directo /> Ajustado con el tiempo real de las paradas de subida</> : modo.value === 'ahora' ? <><span class="spinner peq" /> Consultando el tiempo real…</> : 'Según el horario oficial y los avisos vigentes'}
+            {fase.value === 'directo' ? <><Directo /> Ajustado con el tiempo real de las paradas de subida</>
+              : fase.value === 'horario' && modo.value === 'ahora' ? <><span class="spinner peq" /> Consultando el tiempo real…</>
+              : fase.value === 'sinDirecto' && modo.value === 'ahora' && ops.some((o) => o.it.viajes > 0) ? 'Según el horario oficial y los avisos vigentes (ahora no hay tiempo real de estas paradas)'
+              : 'Según el horario oficial y los avisos vigentes'}
           </p>
           {ops.length === 0 ? <Vacio>No hay ninguna combinación en transporte público a esa hora. Prueba otra hora o un punto más cercano a una parada.</Vacio> : (
             <ul class="opciones">

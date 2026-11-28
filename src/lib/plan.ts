@@ -6,16 +6,36 @@ import { emparejar, overlayDesde, type Aviso } from '../../shared/tiempo-real.ts
 import { llegadas, restricciones } from './api';
 import type { Datos } from './datos';
 
-const worker = new Worker(new URL('./plan.worker.ts', import.meta.url), { type: 'module' });
-let sig = 0;
-const pendientes = new Map<number, (r: { its?: Itinerario[]; error?: string }) => void>();
-worker.onmessage = (e) => { pendientes.get(e.data.id)?.(e.data); pendientes.delete(e.data.id); };
+/** Tope para un cálculo en el worker: si se pasa, se da por fallido (nunca se queda cargando). */
+export const TOPE_CALCULO_MS = 20000;
 
-function enWorker(consulta: ConsultaPlan): Promise<Itinerario[]> {
+type Respuesta = { its?: Itinerario[]; error?: string };
+let worker: Worker | null = null;
+let sig = 0;
+const pendientes = new Map<number, (r: Respuesta) => void>();
+
+function fallarTodo(motivo: string) {
+  for (const f of pendientes.values()) f({ error: motivo });
+  pendientes.clear();
+  worker?.terminate();
+  worker = null; // el siguiente cálculo arranca un worker nuevo
+}
+
+function elWorker(): Worker {
+  if (worker) return worker;
+  const w = new Worker(new URL('./plan.worker.ts', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => { pendientes.get(e.data.id)?.(e.data); pendientes.delete(e.data.id); };
+  w.onerror = (e) => { e.preventDefault?.(); fallarTodo('el cálculo ha fallado'); };
+  w.onmessageerror = () => fallarTodo('el cálculo ha fallado');
+  return (worker = w);
+}
+
+function enWorker(consulta: ConsultaPlan, tope = TOPE_CALCULO_MS): Promise<Itinerario[]> {
   const id = ++sig;
   return new Promise((res, rej) => {
-    pendientes.set(id, (r) => (r.error ? rej(new Error(r.error)) : res(r.its!)));
-    worker.postMessage({ id, consulta });
+    const reloj = setTimeout(() => { if (pendientes.has(id)) fallarTodo('el cálculo está tardando demasiado'); }, tope);
+    pendientes.set(id, (r) => { clearTimeout(reloj); if (r.error) rej(new Error(r.error)); else res(r.its ?? []); });
+    try { elWorker().postMessage({ id, consulta }); } catch (e) { pendientes.delete(id); clearTimeout(reloj); rej(e); }
   });
 }
 
@@ -33,17 +53,34 @@ function etiquetar(its: Itinerario[], vivos: Set<number>): Opcion[] {
   });
 }
 
-/** Calcula opciones. `parcial` recibe primero el resultado con horario y después el afinado con tiempo real. */
-export async function planificarTR(d: Datos, q: Omit<ConsultaPlan, 'overlay'>, parcial: (o: Opcion[], fase: 'horario' | 'directo') => void) {
+/**
+ * Fases: 'horario' (primer resultado; aún se consulta el tiempo real), 'directo' (afinado con tiempo
+ * real) o 'sinDirecto' (resultado final solo con horario: no aplica o no hay tiempo real ahora).
+ */
+export type FasePlan = 'horario' | 'directo' | 'sinDirecto';
+
+/** Calcula opciones. `parcial` recibe primero el resultado con horario y al final SIEMPRE una fase definitiva. */
+export async function planificarTR(d: Datos, q: Omit<ConsultaPlan, 'overlay'>, parcial: (o: Opcion[], fase: FasePlan) => void) {
   const base: Overlay = restricciones.value?.overlay ?? {};
   const r1 = await enWorker({ ...q, overlay: base });
-  parcial(etiquetar(r1, new Set()), 'horario');
+  const ops1 = etiquetar(r1, new Set());
+  parcial(ops1, 'horario');
+  try {
+    if (!(await afinar(d, q, base, r1, parcial))) parcial(ops1, 'sinDirecto');
+  } catch {
+    parcial(ops1, 'sinDirecto'); // si falla el tiempo real, nos quedamos con el horario
+  }
+}
+
+/** Segunda fase con tiempo real. Devuelve false si no se ha podido (o no aplica). */
+async function afinar(d: Datos, q: Omit<ConsultaPlan, 'overlay'>, base: Overlay, r1: Itinerario[], parcial: (o: Opcion[], fase: FasePlan) => void): Promise<boolean> {
   // El tiempo real solo sirve para salidas en las próximas ~90 min.
   const ahora = ahoraMadrid();
   const salidaPrevista = q.modo === 'salir' ? q.hora : Math.min(...r1.map((x) => x.sale), q.hora);
-  if (q.dia !== ahora.dia || salidaPrevista > ahora.seg + 90 * 60 || salidaPrevista < ahora.seg - 600) return;
+  if (q.dia !== ahora.dia || salidaPrevista > ahora.seg + 90 * 60 || salidaPrevista < ahora.seg - 600) return false;
   const subidas = new Set<number>();
   for (const it of r1) for (const t of it.tramos) if (t.tipo === 'vehiculo' && subidas.size < 10) subidas.add(t.desde);
+  if (!subidas.size) return false;
   const res = await Promise.all([...subidas].map(async (s) => {
     const p = d.red.paradas[s];
     try {
@@ -53,10 +90,11 @@ export async function planificarTR(d: Datos, q: Omit<ConsultaPlan, 'overlay'>, p
     } catch { return null; }
   }));
   const validos = res.filter((x): x is NonNullable<typeof x> => !!x);
-  if (!validos.length) return;
+  if (!validos.length) return false;
   const vivos = new Set<number>();
   for (const r of validos) for (const e of r.emparejadas) if (e.viaje !== null) vivos.add(e.viaje);
   const ov = overlayDesde(validos, base);
   const r2 = await enWorker({ ...q, overlay: ov });
   parcial(etiquetar(r2, vivos), 'directo');
+  return true;
 }

@@ -122,7 +122,9 @@ export function raptor(tt: Tt, q: ConsultaRaptor): Itinerario[] {
   for (const a of q.origen) {
     const t = q.salida + a.seg;
     if (t < llegada[0][a.parada]) {
-      llegada[0][a.parada] = t; mejor[a.parada] = t;
+      // Sin tocar `mejor`: llegar andando a una parada no debe impedir que un vehículo la alcance
+      // más tarde (si es la del destino, el paseo ya se ofrece aparte como opción a pie).
+      llegada[0][a.parada] = t;
       etTipo[0][a.parada] = ET_ACCESO; etSeg[0][a.parada] = a.metros;
       marcadas.add(a.parada);
     }
