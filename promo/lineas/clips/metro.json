@@ -1,0 +1,67 @@
+{
+ "nombre": "Clip metro",
+ "layout": "v",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 60,
+ "duracion": 18.5,
+ "fijos": {
+  "es": {
+   "lema": "El metro de València,<br>en el mapa",
+   "ventajas": "Gratis · Sin registro · Funciona sin conexión",
+   "legal": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. Datos abiertos de horarios y paneles públicos de llegadas.",
+   "nooficial": "App no oficial · Capturas reales de moute.canoojson.dev",
+   "acelerado": "Acelerado ×{x}"
+  },
+  "en": {
+   "lema": "Valencia's metro,<br>on the map",
+   "ventajas": "Free · No sign-up · Works offline",
+   "legal": "Independent, unofficial app. Not affiliated with EMT València, FGV/Metrovalencia or ATMV/MetroBus. Open timetable data and public arrival boards.",
+   "nooficial": "Unofficial app · Real footage of moute.canoojson.dev",
+   "acelerado": "Sped up ×{x}"
+  }
+ },
+ "segmentos": [
+  {
+   "tipo": "intro",
+   "desde": 0,
+   "hasta": 2.5,
+   "srt": {
+    "es": "Mou-te: El metro de València, en el mapa",
+    "en": "Mou-te: Valencia's metro, on the map"
+   }
+  },
+  {
+   "tipo": "app",
+   "escena": "metro",
+   "desde": 2.5,
+   "hasta": 14,
+   "inicio": 0.3,
+   "textos": [
+    {
+     "es": {
+      "ante": "Metro y tranvía",
+      "titulo": "Los trenes, en el mapa",
+      "sub": "Metrovalencia no publica sus GPS: Mou-te los <b>estima con el horario</b> y los <b>corrige con los paneles</b> de llegada."
+     },
+     "en": {
+      "ante": "Metro and tram",
+      "titulo": "Trains, on the map",
+      "sub": "Metrovalencia doesn't publish GPS: Mou-te <b>estimates them from the timetable</b> and <b>corrects them with arrival boards</b>."
+     },
+     "desde": 2.5,
+     "hasta": 14
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "desde": 14,
+   "hasta": 18.5,
+   "srt": {
+    "es": "Mou-te · moute.canoojson.dev · Gratis, sin registro y funciona sin conexión. App no oficial.",
+    "en": "Mou-te · moute.canoojson.dev · Free, no sign-up and works offline. Unofficial app."
+   }
+  }
+ ]
+}

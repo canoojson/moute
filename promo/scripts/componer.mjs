@@ -40,6 +40,7 @@ async function trozo(desde, hasta) {
   await p.waitForFunction('window.listo === true', { timeout: 30000 });
   const cdp = await p.createCDPSession();
   for (let f = desde; f < hasta; f++) {
+    if (fs.existsSync(path.join(salida, `${String(f + 1).padStart(6, '0')}.jpg`))) continue; // reanudar
     await p.evaluate((t) => window.renderFrame(t), f / tl.fps);
     const r = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, fromSurface: true });
     fs.writeFileSync(path.join(salida, `${String(f + 1).padStart(6, '0')}.jpg`), Buffer.from(r.data, 'base64'));

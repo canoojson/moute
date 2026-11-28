@@ -1,0 +1,90 @@
+{
+ "nombre": "Clip avisos",
+ "layout": "v",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 60,
+ "duracion": 20,
+ "fijos": {
+  "es": {
+   "lema": "Incidencias y desvíos,<br>al momento",
+   "ventajas": "Gratis · Sin registro · Funciona sin conexión",
+   "legal": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. Datos abiertos de horarios y paneles públicos de llegadas.",
+   "nooficial": "App no oficial · Capturas reales de moute.canoojson.dev",
+   "acelerado": "Acelerado ×{x}"
+  },
+  "en": {
+   "lema": "Disruptions and diversions,<br>as they happen",
+   "ventajas": "Free · No sign-up · Works offline",
+   "legal": "Independent, unofficial app. Not affiliated with EMT València, FGV/Metrovalencia or ATMV/MetroBus. Open timetable data and public arrival boards.",
+   "nooficial": "Unofficial app · Real footage of moute.canoojson.dev",
+   "acelerado": "Sped up ×{x}"
+  }
+ },
+ "segmentos": [
+  {
+   "tipo": "intro",
+   "desde": 0,
+   "hasta": 2.5,
+   "srt": {
+    "es": "Mou-te: Incidencias y desvíos, al momento",
+    "en": "Mou-te: Disruptions and diversions, as they happen"
+   }
+  },
+  {
+   "tipo": "app",
+   "escena": "avisos",
+   "desde": 2.5,
+   "hasta": 11,
+   "inicio": 0.3,
+   "textos": [
+    {
+     "desde": 2.5,
+     "hasta": 11,
+     "es": {
+      "ante": "Avisos",
+      "titulo": "Incidencias y desvíos al momento",
+      "sub": "Los avisos de los tres operadores en un solo sitio. Las rutas <b>los tienen en cuenta</b>."
+     },
+     "en": {
+      "ante": "Alerts",
+      "titulo": "Disruptions and diversions, as they happen",
+      "sub": "Alerts from all three operators in one place. Your routes <b>take them into account</b>."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "escena": "planificador",
+   "desde": 11,
+   "hasta": 15.5,
+   "inicio": 10.6,
+   "textos": [
+    {
+     "es": {
+      "ante": "Avisos",
+      "titulo": "Y te avisa si tu ruta está afectada",
+      "sub": "Cada opción indica si una incidencia le afecta."
+     },
+     "en": {
+      "ante": "Alerts",
+      "titulo": "And it tells you if your route is affected",
+      "sub": "Each option shows whether a disruption affects it."
+     },
+     "desde": 11,
+     "hasta": 15.5
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "desde": 15.5,
+   "hasta": 20,
+   "srt": {
+    "es": "Mou-te · moute.canoojson.dev · Gratis, sin registro y funciona sin conexión. App no oficial.",
+    "en": "Mou-te · moute.canoojson.dev · Free, no sign-up and works offline. Unofficial app."
+   }
+  }
+ ]
+}

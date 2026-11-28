@@ -1,0 +1,67 @@
+{
+ "nombre": "Clip sin-conexion",
+ "layout": "v",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 60,
+ "duracion": 16.5,
+ "fijos": {
+  "es": {
+   "lema": "Sin cobertura,<br>también funciona",
+   "ventajas": "Gratis · Sin registro · Funciona sin conexión",
+   "legal": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. Datos abiertos de horarios y paneles públicos de llegadas.",
+   "nooficial": "App no oficial · Capturas reales de moute.canoojson.dev",
+   "acelerado": "Acelerado ×{x}"
+  },
+  "en": {
+   "lema": "No signal?<br>It still works",
+   "ventajas": "Free · No sign-up · Works offline",
+   "legal": "Independent, unofficial app. Not affiliated with EMT València, FGV/Metrovalencia or ATMV/MetroBus. Open timetable data and public arrival boards.",
+   "nooficial": "Unofficial app · Real footage of moute.canoojson.dev",
+   "acelerado": "Sped up ×{x}"
+  }
+ },
+ "segmentos": [
+  {
+   "tipo": "intro",
+   "desde": 0,
+   "hasta": 2.5,
+   "srt": {
+    "es": "Mou-te: Sin cobertura, también funciona",
+    "en": "Mou-te: No signal? It still works"
+   }
+  },
+  {
+   "tipo": "app",
+   "escena": "sinconexion",
+   "desde": 2.5,
+   "hasta": 12,
+   "inicio": 0.3,
+   "textos": [
+    {
+     "desde": 2.5,
+     "hasta": 12,
+     "es": {
+      "ante": "Sin conexión",
+      "titulo": "Sin cobertura, también",
+      "sub": "Horarios y rutas guardados en el móvil. Y se instala como <b>una app más</b>."
+     },
+     "en": {
+      "ante": "Offline",
+      "titulo": "No signal? No problem",
+      "sub": "Timetables and routes stored on your phone. And it installs <b>like any other app</b>."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "desde": 12,
+   "hasta": 16.5,
+   "srt": {
+    "es": "Mou-te · moute.canoojson.dev · Gratis, sin registro y funciona sin conexión. App no oficial.",
+    "en": "Mou-te · moute.canoojson.dev · Free, no sign-up and works offline. Unofficial app."
+   }
+  }
+ ]
+}

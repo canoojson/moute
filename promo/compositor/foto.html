@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mou-te · imágenes</title>
+<link rel="stylesheet" href="compositor.css">
+<style>
+  #f { position: relative; overflow: hidden; }
+  #f .fondo { position: absolute; inset: 0; }
+  .marca { position: absolute; display: flex; align-items: center; gap: 0.35em; font-weight: 800; letter-spacing: -0.02em; }
+  .marca svg { width: 1.5em; height: 1.5em; }
+  .txt { position: absolute; }
+  .txt .antetitulo { margin-bottom: 0.5em; }
+  .txt h2 { margin: 0 0 0.35em; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+  .txt h2 em { font-style: normal; color: var(--rosa-claro); }
+  .txt p.sub { margin: 0; color: var(--tenue); font-weight: 500; line-height: 1.35; }
+  .txt p.sub b { color: #fff; }
+  .fmovil { position: absolute; border-radius: 15.7%/7.4%; background: linear-gradient(145deg, #3a3d44, #15161a 40%, #2a2c31);
+    box-shadow: 0 40px 100px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.08) inset; }
+  .fmovil .pantalla { position: absolute; inset: 3%; border-radius: 13%/6%; overflow: hidden; background: #fff; }
+  .fmovil img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .fmovil .isla { position: absolute; top: 3.1%; left: 50%; width: 25%; height: 3.4%; transform: translateX(-50%); border-radius: 99px; background: #050506; }
+  .pie { position: absolute; color: rgba(255,255,255,.55); }
+  .url { color: var(--rosa-claro); font-weight: 700; }
+  .chip { display: inline-block; padding: 0.35em 0.8em; border-radius: 99px; background: var(--rosa); color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="f"></div>
+<script type="module">
+// Imagen fija: ?f=lineas/fotos.json&i=<n>. La pinta y marca window.listo.
+const qs = new URLSearchParams(location.search);
+const todas = await (await fetch(`../${qs.get('f')}`)).json();
+const d = todas.imagenes[+qs.get('i')];
+const [W, H] = d.tam;
+const f = document.getElementById('f');
+f.style.width = `${W}px`; f.style.height = `${H}px`;
+const u = Math.min(W, H) / 100; // unidad relativa
+const LOGO = '<svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#d6336c"/><path d="M8 22V10l8 7 8-7v12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let html = `<div class="fondo"><svg class="trazos" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"><path d="M-40 820 C 300 760, 420 520, 760 500 S 1300 620, 1980 300"/><path d="M-40 260 C 260 320, 520 200, 820 300 S 1400 760, 1980 820"/><path d="M300 -40 C 340 300, 200 560, 420 800 S 600 1000, 640 1120"/><path d="M1500 -40 C 1460 260, 1620 520, 1480 760 S 1380 980, 1420 1120"/></svg></div>`;
+html += `<div class="marca" style="left:${d.marca?.x ?? 6 * u}px;top:${d.marca?.y ?? 6 * u}px;font-size:${(d.marca?.tam ?? 4.2) * u}px">${LOGO}<span>Mou-te</span></div>`;
+// Móvil con captura real.
+if (d.captura) {
+  const m = d.movil; // {x, y, alto} en unidades de 1 % del lado corto
+  const alto = m.alto * u, ancho = alto * (470 / 1004);
+  html += `<div class="fmovil" style="left:${m.x * u}px;top:${m.y * u}px;width:${ancho}px;height:${alto}px;transform:rotate(${m.giro ?? 0}deg)"><div class="pantalla"><img src="../${d.captura}"></div><div class="isla"></div></div>`;
+}
+const t = d.texto;
+html += `<div class="txt" style="left:${t.x * u}px;top:${t.y * u}px;width:${t.ancho * u}px;text-align:${t.alinear ?? 'left'}">
+  ${t.ante ? `<p class="antetitulo" style="font-size:${(t.tamAnte ?? 2.6) * u}px">${t.ante}</p>` : ''}
+  <h2 style="font-size:${t.tam * u}px">${t.titulo}</h2>
+  ${t.sub ? `<p class="sub" style="font-size:${(t.tamSub ?? t.tam * 0.36) * u}px">${t.sub}</p>` : ''}
+  ${t.extra ?? ''}
+</div>`;
+html += d.pieArriba
+  ? `<p class="pie" style="right:${6 * u}px;top:${(d.marca?.y ?? 6 * u) + 0.9 * u}px;margin:0;font-size:${2.4 * u}px">${d.pie ?? 'App no oficial'}</p>`
+  : `<p class="pie" style="left:${6 * u}px;right:${6 * u}px;bottom:${3.5 * u}px;margin:0;font-size:${2.1 * u}px;text-align:${d.pieCentro ? 'center' : 'left'}">${d.pie ?? 'App no oficial · moute.canoojson.dev'}</p>`;
+f.innerHTML = html;
+await document.fonts.ready;
+await Promise.all([...f.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
+window.listo = true;
+</script>
+</body>
+</html>

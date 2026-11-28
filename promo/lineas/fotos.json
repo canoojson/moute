@@ -1,0 +1,330 @@
+{
+ "imagenes": [
+  {
+   "archivo": "youtube/miniatura.jpg",
+   "tam": [
+    1280,
+    720
+   ],
+   "captura": "render/app/planificador/001300.jpg",
+   "movil": {
+    "x": 112,
+    "y": 9,
+    "alto": 135,
+    "giro": -6
+   },
+   "marca": {
+    "x": 43,
+    "y": 43,
+    "tam": 7
+   },
+   "texto": {
+    "x": 6,
+    "y": 27,
+    "ancho": 110,
+    "titulo": "El bus y el metro<br>de València,<br><em>en directo</em>",
+    "sub": "Y de puerta a puerta. Gratis.",
+    "tam": 12.5,
+    "tamSub": 6.2
+   },
+   "pie": "App no oficial",
+   "pieArriba": false
+  },
+  {
+   "archivo": "instagram/carrusel-1.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/mapa/000600.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 55,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 21,
+    "ancho": 86,
+    "titulo": "Mou-te",
+    "sub": "El metro, el tranvía y el bus de València,<br><b>en directo y de puerta a puerta</b>.",
+    "tam": 15,
+    "tamSub": 4.4,
+    "alinear": "center"
+   },
+   "pie": "App no oficial",
+   "pieCentro": true,
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-2.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/mapa/000600.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 47,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 17,
+    "ancho": 86,
+    "ante": "Tiempo real",
+    "titulo": "Todo el transporte, en el mapa",
+    "sub": "<b><i class=\"pt lleno\"></i></b> GPS en directo · <b><i class=\"pt medio\"></i></b> ajustado con los paneles · <b><i class=\"pt \"></i></b> según horario",
+    "tam": 8.2,
+    "tamSub": 3.6
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-3.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/parada/000300.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 47,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 17,
+    "ancho": 86,
+    "ante": "Paradas",
+    "titulo": "Llegadas en directo",
+    "sub": "Cuántos minutos faltan y si va <b>con retraso</b>.",
+    "tam": 8.2,
+    "tamSub": 3.6
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-4.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/planificador/000560.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 47,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 17,
+    "ancho": 86,
+    "ante": "De puerta a puerta",
+    "titulo": "¿A dónde vas?",
+    "sub": "Escribe una dirección o un restaurante: te da las <b>mejores combinaciones</b>.",
+    "tam": 8.2,
+    "tamSub": 3.6
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-5.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/planificador/001300.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 47,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 17,
+    "ancho": 86,
+    "ante": "De puerta a puerta",
+    "titulo": "Paso a paso, en el mapa",
+    "sub": "Dónde subir, dónde bajar y <b>cuánto andar</b>.",
+    "tam": 8.2,
+    "tamSub": 3.6
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-6.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/avisos/000300.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 47,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 17,
+    "ancho": 86,
+    "ante": "Avisos",
+    "titulo": "Incidencias al momento",
+    "sub": "EMT, Metrovalencia y MetroBus. Tus rutas <b>los tienen en cuenta</b>.",
+    "tam": 8.2,
+    "tamSub": 3.6
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-7.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "captura": "render/app/sinconexion/000560.jpg",
+   "movil": {
+    "x": 31.3,
+    "y": 47,
+    "alto": 80
+   },
+   "texto": {
+    "x": 7,
+    "y": 17,
+    "ancho": 86,
+    "ante": "Sin conexión",
+    "titulo": "Sin cobertura, también",
+    "sub": "Horarios y rutas guardados en el móvil.",
+    "tam": 8.2,
+    "tamSub": 3.6
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/carrusel-8.jpg",
+   "tam": [
+    1080,
+    1350
+   ],
+   "texto": {
+    "x": 7,
+    "y": 40,
+    "ancho": 86,
+    "titulo": "Pruébala gratis",
+    "sub": "<span class='url'>moute.canoojson.dev</span><br><br>Sin registro · Sin anuncios · Funciona sin conexión<br>Se instala desde el navegador como una app.",
+    "tam": 11,
+    "tamSub": 4.2,
+    "alinear": "center"
+   },
+   "pie": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. · 8/8",
+   "pieCentro": true
+  },
+  {
+   "archivo": "instagram/publicacion.jpg",
+   "tam": [
+    1080,
+    1080
+   ],
+   "captura": "render/app/planificador/001300.jpg",
+   "movil": {
+    "x": 57,
+    "y": 12,
+    "alto": 100,
+    "giro": -4
+   },
+   "texto": {
+    "x": 7,
+    "y": 26,
+    "ancho": 50,
+    "ante": "Mou-te",
+    "titulo": "De puerta a puerta, <em>en directo</em>",
+    "sub": "Metro, tranvía y bus de València en una sola app.",
+    "tam": 8.4,
+    "tamSub": 3.9
+   },
+   "pie": "App no oficial",
+   "pieArriba": true
+  },
+  {
+   "archivo": "instagram/historia-1.jpg",
+   "tam": [
+    1080,
+    1920
+   ],
+   "captura": "render/app/parada/000300.jpg",
+   "movil": {
+    "x": 26.6,
+    "y": 64,
+    "alto": 100
+   },
+   "texto": {
+    "x": 7,
+    "y": 20,
+    "ancho": 86,
+    "titulo": "¿Cuánto le falta a tu bus?",
+    "sub": "Llegadas en directo de EMT, Metrovalencia y MetroBus.",
+    "tam": 10,
+    "tamSub": 4.4,
+    "alinear": "center"
+   },
+   "pieArriba": true,
+   "pie": "App no oficial"
+  },
+  {
+   "archivo": "instagram/historia-2.jpg",
+   "tam": [
+    1080,
+    1920
+   ],
+   "captura": "render/app/planificador/001300.jpg",
+   "movil": {
+    "x": 26.6,
+    "y": 64,
+    "alto": 100
+   },
+   "texto": {
+    "x": 7,
+    "y": 20,
+    "ancho": 86,
+    "titulo": "De puerta a puerta",
+    "sub": "Escribe a dónde vas y te dice <b>qué coger y cuándo</b>.",
+    "tam": 10,
+    "tamSub": 4.4,
+    "alinear": "center"
+   },
+   "pieArriba": true,
+   "pie": "App no oficial"
+  },
+  {
+   "archivo": "instagram/historia-3.jpg",
+   "tam": [
+    1080,
+    1920
+   ],
+   "captura": "render/app/mapa/000600.jpg",
+   "movil": {
+    "x": 26.6,
+    "y": 76,
+    "alto": 100
+   },
+   "texto": {
+    "x": 7,
+    "y": 22,
+    "ancho": 86,
+    "titulo": "Pruébala",
+    "sub": "<span class='chip'>moute.canoojson.dev</span><br><br>Gratis · Sin registro · Funciona sin conexión",
+    "tam": 13,
+    "tamSub": 4.6,
+    "alinear": "center"
+   },
+   "pieArriba": true,
+   "pie": "App no oficial"
+  }
+ ]
+}

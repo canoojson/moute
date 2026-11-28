@@ -1,0 +1,90 @@
+{
+ "nombre": "Clip tiempo-real",
+ "layout": "v",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 60,
+ "duracion": 25,
+ "fijos": {
+  "es": {
+   "lema": "Metro, tranvía y bus,<br>en directo",
+   "ventajas": "Gratis · Sin registro · Funciona sin conexión",
+   "legal": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. Datos abiertos de horarios y paneles públicos de llegadas.",
+   "nooficial": "App no oficial · Capturas reales de moute.canoojson.dev",
+   "acelerado": "Acelerado ×{x}"
+  },
+  "en": {
+   "lema": "Metro, tram and bus,<br>live",
+   "ventajas": "Free · No sign-up · Works offline",
+   "legal": "Independent, unofficial app. Not affiliated with EMT València, FGV/Metrovalencia or ATMV/MetroBus. Open timetable data and public arrival boards.",
+   "nooficial": "Unofficial app · Real footage of moute.canoojson.dev",
+   "acelerado": "Sped up ×{x}"
+  }
+ },
+ "segmentos": [
+  {
+   "tipo": "intro",
+   "desde": 0,
+   "hasta": 2.5,
+   "srt": {
+    "es": "Mou-te: Metro, tranvía y bus, en directo",
+    "en": "Mou-te: Metro, tram and bus, live"
+   }
+  },
+  {
+   "tipo": "app",
+   "escena": "mapa",
+   "desde": 2.5,
+   "hasta": 11.5,
+   "inicio": 2,
+   "textos": [
+    {
+     "desde": 2.5,
+     "hasta": 11.5,
+     "es": {
+      "ante": "Tiempo real",
+      "titulo": "Todo el transporte, en el mapa",
+      "sub": "<b><i class=\"pt lleno\"></i></b> GPS · <b><i class=\"pt medio\"></i></b> ajustado con paneles · <b><i class=\"pt\"></i></b> horario"
+     },
+     "en": {
+      "ante": "Real time",
+      "titulo": "All of public transport, on the map",
+      "sub": "<b><i class=\"pt lleno\"></i></b> GPS · <b><i class=\"pt medio\"></i></b> adjusted with boards · <b><i class=\"pt\"></i></b> timetable"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "escena": "parada",
+   "desde": 11.5,
+   "hasta": 20.5,
+   "inicio": 0.3,
+   "textos": [
+    {
+     "desde": 11.5,
+     "hasta": 20.5,
+     "es": {
+      "ante": "Paradas",
+      "titulo": "Llegadas en directo en cada parada",
+      "sub": "Cuántos minutos faltan y si el tren o el bus <b>va con retraso</b>."
+     },
+     "en": {
+      "ante": "Stops",
+      "titulo": "Live arrivals at every stop",
+      "sub": "How many minutes to go, and whether your train or bus <b>is running late</b>."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "desde": 20.5,
+   "hasta": 25,
+   "srt": {
+    "es": "Mou-te · moute.canoojson.dev · Gratis, sin registro y funciona sin conexión. App no oficial.",
+    "en": "Mou-te · moute.canoojson.dev · Free, no sign-up and works offline. Unofficial app."
+   }
+  }
+ ]
+}

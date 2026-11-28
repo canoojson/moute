@@ -1,0 +1,95 @@
+{
+ "nombre": "Clip planificador",
+ "layout": "v",
+ "ancho": 1080,
+ "alto": 1920,
+ "fps": 60,
+ "duracion": 30,
+ "fijos": {
+  "es": {
+   "lema": "De puerta a puerta,<br>con el tiempo real",
+   "ventajas": "Gratis · Sin registro · Funciona sin conexión",
+   "legal": "App independiente y no oficial. No está afiliada a EMT València, FGV/Metrovalencia ni ATMV/MetroBus. Datos abiertos de horarios y paneles públicos de llegadas.",
+   "nooficial": "App no oficial · Capturas reales de moute.canoojson.dev",
+   "acelerado": "Acelerado ×{x}"
+  },
+  "en": {
+   "lema": "Door to door,<br>with live times",
+   "ventajas": "Free · No sign-up · Works offline",
+   "legal": "Independent, unofficial app. Not affiliated with EMT València, FGV/Metrovalencia or ATMV/MetroBus. Open timetable data and public arrival boards.",
+   "nooficial": "Unofficial app · Real footage of moute.canoojson.dev",
+   "acelerado": "Sped up ×{x}"
+  }
+ },
+ "segmentos": [
+  {
+   "tipo": "intro",
+   "desde": 0,
+   "hasta": 2.5,
+   "srt": {
+    "es": "Mou-te: De puerta a puerta, con el tiempo real",
+    "en": "Mou-te: Door to door, with live times"
+   }
+  },
+  {
+   "tipo": "app",
+   "escena": "planificador",
+   "desde": 2.5,
+   "hasta": 25.5,
+   "inicio": 0.5,
+   "textos": [
+    {
+     "desde": 2.5,
+     "hasta": 8.3,
+     "es": {
+      "ante": "De puerta a puerta",
+      "titulo": "¿A dónde vas?",
+      "sub": "Escribe una dirección, un sitio o <b>un restaurante</b>."
+     },
+     "en": {
+      "ante": "Door to door",
+      "titulo": "Where are you going?",
+      "sub": "Type an address, a place or <b>a restaurant</b>."
+     }
+    },
+    {
+     "desde": 8.3,
+     "hasta": 12.5,
+     "es": {
+      "ante": "De puerta a puerta",
+      "titulo": "Las mejores combinaciones",
+      "sub": "Andando, metro, tranvía y bus, <b>con el tiempo real</b> de cada parada."
+     },
+     "en": {
+      "ante": "Door to door",
+      "titulo": "The best combinations",
+      "sub": "Walking, metro, tram and bus, <b>with live times</b> from every stop."
+     }
+    },
+    {
+     "desde": 12.5,
+     "hasta": 25.5,
+     "es": {
+      "ante": "De puerta a puerta",
+      "titulo": "Paso a paso, dibujado en el mapa",
+      "sub": "Del Mercat Central a la playa: dónde subir, dónde bajar y cuánto andar."
+     },
+     "en": {
+      "ante": "Door to door",
+      "titulo": "Step by step, drawn on the map",
+      "sub": "From Mercat Central to the beach: where to get on, where to get off and how far to walk."
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "desde": 25.5,
+   "hasta": 30,
+   "srt": {
+    "es": "Mou-te · moute.canoojson.dev · Gratis, sin registro y funciona sin conexión. App no oficial.",
+    "en": "Mou-te · moute.canoojson.dev · Free, no sign-up and works offline. Unofficial app."
+   }
+  }
+ ]
+}
