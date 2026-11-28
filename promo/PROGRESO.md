@@ -7,9 +7,9 @@ Especificación completa: `promo/META.md` (solo local, no está en git). Context
 - Si no salta: abrir Claude Code en ~/ClaudeProjects/moute y escribir «continúa».
 
 ## Estado
-- [x] 1. Planificador «salir ahora» (código y tests) — falta comprobarlo en producción tras el despliegue
-- [ ] 2. Capacidad (lote de llegadas, pausa en segundo plano, mediciones en LEEME.md)
-- [ ] 3. Tour de bienvenida
+- [x] 1. Planificador «salir ahora» (código, tests y desplegado) — falta repetir la prueba en producción a una hora en la que ir andando gane al tranvía
+- [~] 2. Capacidad: código, tests y despliegue hechos (commit 79791b5). Falta: medida «después», tiempos del lote y LEEME.md
+- [x] 3. Tour de bienvenida (commit 79791b5; revisado a ojo en móvil y escritorio). Falta documentarlo en LEEME.md
 - [ ] 4. Vídeo horizontal de YouTube + SRT + música + miniatura
 - [ ] 5. Vertical + 3–5 clips con portada
 - [ ] 6. Imágenes de Instagram
@@ -40,7 +40,25 @@ Tests: `test/planificador.test.ts` (reproduce el fallo; fallaba antes del arregl
 Comprobado con datos reales: salir/llegar, Parc Científic→Campus, →Ajuntament, Aeropuerto→Malva-rosa,
 Vera↔Nord (30–120 ms por cálculo).
 
+## Medida «antes» (producción, 28-11-2026 17:10, sábado, 120 s por pantalla)
+| Pantalla | Peticiones/min | Desglose (/min) |
+|---|---:|---|
+| Mapa general | 22.5 | /api/vehiculos 4, /api/llegadas 18, /api/avisos 0.5 |
+| Ficha de parada (Colón, metro) | 25.5 | /api/llegadas 25, /api/avisos 0.5 |
+| Ficha de parada (EMT, Ajuntament) | 31.5 | /api/llegadas 27, /api/vehiculos 4, /api/avisos 0.5 |
+| Ficha de línea (metro L1) | 10.5 | /api/llegadas 10, /api/avisos 0.5 |
+| Planificador «salir ahora» (Parc Científic → Ajuntament) | 49 | /api/vehiculos 5, /api/llegadas 43.5, /api/avisos 0.5 |
+| Mapa general — en segundo plano | 22.5 | /api/vehiculos 4, /api/llegadas 18, /api/avisos 0.5 |
+
+## Captura de la app (promo/scripts/capturar-app.mjs + promo/escenas.mjs)
+- Tiempo virtual de Chromium (60 fps exactos) con GPU (Vulkan, RTX 5070), móvil 390×844 a 3×.
+- Trucos imprescindibles (ya en el script): flags `--disable-gpu-vsync --disable-frame-rate-limit
+  --run-all-compositor-stages-before-draw` (sin ellos la captura se atasca con pasos de 16,7 ms);
+  «latido» de un píxel por fotograma; desplazamientos con rAF propio (el smooth nativo se cuelga).
+- Escena planificador probada en local: Mercat Central → La Pepica (bus 32), ~18 s de captura.
+
 ## Siguiente paso exacto
-Esperar al despliegue del Action y comprobar en producción
-`https://moute.canoojson.dev/#/ir?o=39.5152027,-0.4224448&on=Parc%20Cientific&d=39.5070679,-0.4173688&dn=Campus`
-(script de prueba en el scratchpad: repro.mjs con puppeteer-core de airpods-video). Después, fase 2.
+1. Cuando el Action de b0a6c62 esté desplegado: `cd promo && node scripts/medir-peticiones.mjs https://moute.canoojson.dev 120`
+   (medida «después») y medir el lote con/sin caché con curl; escribir la sección de capacidad en LEEME.md.
+2. Grabar todas las escenas en producción: `node scripts/capturar-app.mjs todas` (horario de servicio).
+3. Compositor del vídeo (HTML fotograma a fotograma con el móvil, textos y toques) y montaje con ffmpeg.
