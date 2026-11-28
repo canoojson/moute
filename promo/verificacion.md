@@ -78,3 +78,11 @@ Total 1 min 42 s. Resultado: 1080×1920, 60 fps, 990 fotogramas, 16,5 s, yuv420p
 ## Revisión a mano, un fotograma por segundo
 
 247 fotogramas (1 por segundo de los 7 vídeos finales: YouTube 76, vertical 60, clips 111) revisados uno a uno en hojas de contactos: sin textos cortados, sin pantallas de carga ni errores de la app, cada texto acompaña a su pantalla, «App no oficial» en todas las escenas; los únicos fotogramas vacíos son los fundidos de 0,45 s entre portada, escena y cierre.
+
+## Revisión a mano de TODOS los fotogramas
+
+Los 14.730 fotogramas de los 7 vídeos finales extraídos con `ffmpeg -vf tile` en 51 hojas de 300 fotogramas (YouTube 16, vertical 12, clips 23) y revisados a ojo hoja por hoja: secuencias continuas en todos los vídeos, sin fotogramas negros, saltos, parpadeos, pantallas de carga ni errores; solo los fundidos previstos entre portada, escenas y cierre.
+
+## Medida de peticiones simultánea
+
+Versión anterior (`dacd24c`) y actual medidas a la vez (20:20–20:34) en local contra las fuentes reales, con el mismo script: antes 22,5 / 25,5 / 31,5 / 10,5 / 51,5 / 22,5 → después 4,5 / 4,5 / 7,5 / 1,5 / 8,5 / 0 peticiones/min (mapa, parada metro, parada EMT, línea, planificador, segundo plano). Coincide con la medida en producción de las 17:10/17:35.

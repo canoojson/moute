@@ -71,6 +71,8 @@ Para gastar poco:
 | Planificador «salir ahora» | 49 | 8,5 |
 | App en segundo plano | 22,5 | **0** |
 
+**Comprobación simultánea** (mismo momento, sábado 28-11-2026 de 20:20 a 20:34): la versión anterior (commit `dacd24c`) y la actual levantadas a la vez en local contra las fuentes reales y medidas en paralelo con el mismo script: antes 22,5 / 25,5 / 31,5 / 10,5 / 51,5 / 22,5 y después 4,5 / 4,5 / 7,5 / 1,5 / 8,5 / 0 peticiones por minuto (mismo orden de pantallas que la tabla). Coincide con la medida de producción.
+
 **El lote** (9 estaciones de metro, desde casa con `curl`): sin caché 0,85–0,98 s en total (754–803 ms dentro del Worker, 9/9 correctas); con caché 0,08–0,09 s (0–13 ms en el Worker). Antes, los 9 paneles costaban 9 peticiones (1,4 s en paralelo, 6,2 s en serie).
 
 **Cuánto uso cabe al día:** con una media de ~5,5 peticiones por minuto de uso activo (mezcla de mapa, paradas y planificador), las 100.000 peticiones dan para **~18.000 minutos de uso al día** (antes ~3.300 con ~30/min), es decir, unas 6.000 personas usándola 3 minutos. Si las otras apps de la cuenta gastan, por ejemplo, 20.000 al día, quedan ~14.500 minutos. 100 personas con la app abierta a la vez gastarían el día en unas 3 horas (antes, 35 minutos). Si se queda corto, **Workers Paid (5 $/mes)** quita el corte diario: lo decide y lo contrata Sergio (apuntarlo aquí si se hace).
