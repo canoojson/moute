@@ -70,3 +70,17 @@ Otros scripts:
 - **Publicar** en YouTube, TikTok e Instagram (con los textos de `textos-publicacion.md`, que incluyen la atribución obligatoria de la música).
 - **Capacidad:** con el lote y la pausa, el plan gratuito de Workers da para unos 18.000 minutos de uso al día (ver `LEEME.md` de la app). Si la promoción funciona y se acerca al límite (100.000 peticiones al día compartidas con las demás apps), contratar **Workers Paid (5 $/mes)** en Cloudflare y apuntarlo en `LEEME.md`.
 - Opcional, antes de una difusión grande: escribir a FGV y ATMV para confirmar el uso de sus datos (ver «Licencia de los datos» en `LEEME.md`).
+
+## Publicaciones programadas (28-11-2026)
+
+| Cuándo | Red | Vídeo |
+|---|---|---|
+| Martes 1/12, 18:00 | YouTube | `mou-te-youtube.mp4` (https://youtu.be/ZVdFkfSKrNs), con miniatura, etiquetas y subtítulos en castellano |
+| Martes 1/12, 19:30 | TikTok | vídeo vertical completo (`mou-te-vertical-tiktok.mp4`, copia de 9,5 MB para poder subirlo desde el navegador) |
+| Jueves 3/12, 19:30 | TikTok | clip del planificador |
+| Viernes 4/12, 19:30 | TikTok | clip de avisos |
+| Sábado 5/12, 12:30 | TikTok | clip de tiempo real |
+| Domingo 6/12, 12:30 | TikTok | clip del metro |
+| Lunes 7/12, 19:30 | TikTok | clip sin conexión |
+
+En TikTok: comentarios activados, sin reutilización de contenido (dúos/stitch) y marcado como «Tu marca». Pendiente de Sergio: verificar el canal de YouTube (youtube.com/verify) para que los enlaces de la descripción se puedan pulsar, y añadir los subtítulos en inglés (`out/mou-te-youtube.en.srt`) desde Subtítulos → Añadir idioma.
