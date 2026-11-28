@@ -92,3 +92,10 @@ Medida «después» por pantalla: ver promo/medida-despues.txt (si está incompl
 - Pendiente: (1) montar.sh a yuv420p rango TV (ahora sale yuvj420p); (2) recomponer los fotogramas borrados del planificador
   (render/horizontal 2071–3510, render/vertical 1171–2550) por el ajuste de texto: `node scripts/componer.mjs lineas/horizontal.json render/horizontal 2`
   (reanuda solo los que faltan) y lo mismo con vertical; (3) volver a montar todo; (4) verificar.sh > verificacion.md y revisar fotogramas de clips.
+
+## 28-11 ~21:00
+- Petición de Sergio resuelta: «Añadir casa/trabajo» tiene pantalla propia (src/views/ElegirSitio.tsx), acepta «Mi ubicación»
+  y guarda la calle; ✎ para cambiar y «Quitar». Desplegado y probado en producción.
+- 5 clips hechos con portada y SRT; montar.sh ya saca yuv420p rango TV (bt709).
+- En marcha: recomponer planificador + volver a montar todo + verificar.sh > promo/verificacion.md.
+- Siguiente: revisar verificacion.md, extraer fotogramas de los mp4 finales y revisarlos, commit, y dar la meta por terminada.

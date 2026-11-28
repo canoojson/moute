@@ -16,7 +16,7 @@ g() { echo "$MED" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',
 NORM="loudnorm=I=$LUFS:TP=-1.5:LRA=11:measured_I=$(g input_i):measured_TP=$(g input_tp):measured_LRA=$(g input_lra):measured_thresh=$(g input_thresh):offset=$(g target_offset):linear=true"
 mkdir -p "$(dirname "$OUT")"
 ffmpeg -v warning -y -framerate "$FPS" -start_number 1 -i "$FOT/%06d.jpg" -i "$MUSICA" \
-  -filter_complex "[1:a]$AF,$NORM,aresample=48000[a]" -map 0:v -map "[a]" \
-  -c:v libx264 -preset slow -crf 17 -profile:v high -pix_fmt yuv420p -r "$FPS" \
+  -filter_complex "[0:v]scale=in_range=pc:out_range=tv,format=yuv420p[v];[1:a]$AF,$NORM,aresample=48000[a]" -map "[v]" -map "[a]" \
+  -c:v libx264 -preset slow -crf 17 -profile:v high -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -r "$FPS" \
   -c:a aac -b:a 256k -movflags +faststart -t "$DUR" "$OUT"
 echo "→ $OUT"
