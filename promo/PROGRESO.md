@@ -7,11 +7,11 @@ Especificación completa: `promo/META.md` (solo local, no está en git). Context
 - Si no salta: abrir Claude Code en ~/ClaudeProjects/moute y escribir «continúa».
 
 ## Estado
-- [x] 1. Planificador «salir ahora» (código, tests y desplegado) — falta repetir la prueba en producción a una hora en la que ir andando gane al tranvía
-- [~] 2. Capacidad: código, tests y despliegue hechos (commit 79791b5). Falta: medida «después», tiempos del lote y LEEME.md
-- [x] 3. Tour de bienvenida (commit 79791b5; revisado a ojo en móvil y escritorio). Falta documentarlo en LEEME.md
-- [ ] 4. Vídeo horizontal de YouTube + SRT + música + miniatura
-- [ ] 5. Vertical + 3–5 clips con portada
+- [x] 1. Planificador: arreglado, tests, desplegado y comprobado en producción (promo/scripts/probar-planificador.mjs, 28-11 19:48: 4/4 trayectos, 1,2–1,9 s, T4 en Parc Científic → Campus)
+- [x] 2. Capacidad: lote, pausa, desplegado; medido antes/después y documentado en LEEME.md
+- [x] 3. Tour: hecho, desplegado y documentado en LEEME.md
+- [~] 4. Vídeo horizontal: componiéndose (render/horizontal); SRT hechos (out/*.srt); falta montar, miniatura
+- [~] 5. Vertical: componiéndose (render/vertical); faltan clips y portadas
 - [ ] 6. Imágenes de Instagram
 - [ ] 7. promo/textos-publicacion.md
 - [ ] 8. Verificación con ffprobe/ffmpeg y fotogramas revisados
@@ -79,3 +79,9 @@ Medida «después» por pantalla: ver promo/medida-despues.txt (si está incompl
 2. scripts/montar.sh (ffmpeg: fotogramas + música con fundido, 60 fps, libx264) y SRT es/en desde la línea de tiempo.
 3. LEEME.md de la app: sección de capacidad (antes/después, lote, minutos al día) y del tour.
 4. Vertical (lineas/vertical.json, ≤60 s, −14 LUFS), clips, miniatura, Instagram, textos, verificación, promo/LEEME.md.
+
+## 28-11 ~19:50
+- Arreglo extra: los avisos futuros («Desde 04/12») ya no marcan rutas de hoy como afectadas (cdaa11e).
+- Planificador regrabado tras ese arreglo; leyenda ● ◐ ○ dibujada con CSS en el compositor.
+- Montaje: `scripts/montar.sh <fotogramas> <linea.json> <salida.mp4> [LUFS]`; subtítulos: `scripts/subtitulos.mjs`.
+- Música: promo/assets/easy-lemon.mp3 (copiada de airpods-video; no va a git).
