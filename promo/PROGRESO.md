@@ -10,12 +10,12 @@ Especificación completa: `promo/META.md` (solo local, no está en git). Context
 - [x] 1. Planificador: arreglado, tests, desplegado y comprobado en producción (promo/scripts/probar-planificador.mjs, 28-11 19:48: 4/4 trayectos, 1,2–1,9 s, T4 en Parc Científic → Campus)
 - [x] 2. Capacidad: lote, pausa, desplegado; medido antes/después y documentado en LEEME.md
 - [x] 3. Tour: hecho, desplegado y documentado en LEEME.md
-- [~] 4. Vídeo horizontal: componiéndose (render/horizontal); SRT hechos (out/*.srt); falta montar, miniatura
-- [~] 5. Vertical: componiéndose (render/vertical); faltan clips y portadas
-- [ ] 6. Imágenes de Instagram
-- [ ] 7. promo/textos-publicacion.md
-- [ ] 8. Verificación con ffprobe/ffmpeg y fotogramas revisados
-- [ ] 9. promo/LEEME.md y LEEME.md de la app
+- [x] 4. Vídeo YouTube 1920×1080 60 fps 76 s, SRT es/en, música CC BY citada, miniatura 1280×720
+- [x] 5. Vertical 59,5 s a −14 LUFS + 5 clips (16,5–30 s) con portada
+- [x] 6. Instagram: carrusel 8×1080×1350, publicación 1080×1080, 3 historias 1080×1920
+- [x] 7. promo/textos-publicacion.md
+- [x] 8. Verificado: promo/verificacion.md (ffprobe/ffmpeg) + fotogramas revisados a mano
+- [x] 9. promo/LEEME.md y LEEME.md de la app
 
 ## Fase 1: causa y arreglo del planificador (Parc Científic → Campus)
 Había tres fallos que se sumaban:
@@ -99,3 +99,7 @@ Medida «después» por pantalla: ver promo/medida-despues.txt (si está incompl
 - 5 clips hechos con portada y SRT; montar.sh ya saca yuv420p rango TV (bt709).
 - En marcha: recomponer planificador + volver a montar todo + verificar.sh > promo/verificacion.md.
 - Siguiente: revisar verificacion.md, extraer fotogramas de los mp4 finales y revisarlos, commit, y dar la meta por terminada.
+
+## META TERMINADA (28-11-2026 ~21:15)
+Todo hecho y verificado. Reanudación programada borrada. Solo queda lo que hace Sergio: publicar (textos-publicacion.md)
+y, si hiciera falta capacidad, contratar Workers Paid (ver promo/LEEME.md).

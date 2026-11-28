@@ -10,7 +10,7 @@ echo "| Vídeo | Resolución | fps | Duración | Fotogramas | Formato | Sonorida
 echo "|---|---|---|---|---|---|---|---|---|"
 for f in out/mou-te-youtube.mp4 out/mou-te-vertical.mp4 out/clips/*.mp4; do
   [ -f "$f" ] || continue
-  read -r W H R N PF < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,pix_fmt -of csv=p=0:s=' ' "$f" | awk '{print $1,$2,$4,$5,$3}')
+  eval "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,pix_fmt -of default=nw=1 "$f" | sed -e 's/^width=/W=/' -e 's/^height=/H=/' -e 's/^r_frame_rate=/R=/' -e 's/^nb_frames=/N=/' -e 's/^pix_fmt=/PF=/')"
   D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
   L=$(ffmpeg -hide_banner -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | awk '/Integrated loudness/{f=1} f&&/I:/{print $2; exit}')
   P=$(ffmpeg -hide_banner -nostats -i "$f" -af ebur128=peak=true -f null - 2>&1 | awk '/True peak/{f=1} f&&/Peak:/{print $2; exit}')
