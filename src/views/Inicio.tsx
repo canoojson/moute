@@ -8,6 +8,7 @@ import { datos, estadoFeeds, salidasParada } from '../lib/datos';
 import { estadoGps, pedirPosicion, posicion } from '../lib/geo';
 import { ir } from '../lib/ruta';
 import { mapa } from '../App';
+import { abrirTour } from '../lib/tour';
 
 export const irA = (l: LugarGuardado) => ir(`ir?d=${l.lat.toFixed(6)},${l.lon.toFixed(6)}&dn=${encodeURIComponent(l.nombre)}`);
 
@@ -135,6 +136,7 @@ export function Inicio() {
       )}
 
       <footer class="pie-app">
+        <button class="enlace" onClick={abrirTour}>❓ Ver el tour</button>
         <a href="#/info">Fuentes de datos, privacidad y versión</a>
       </footer>
     </div>

@@ -12,6 +12,12 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const llegadas = (op: Operador, cod: string) => json<RespuestaLlegadas>(`/api/llegadas/${op}/${encodeURIComponent(cod)}`);
+/** Varios paneles en UNA petición (máximo 16): el Worker los pide en paralelo con su caché. */
+export async function llegadasLote(paradas: { op: Operador; cod: string }[]): Promise<RespuestaLlegadas[]> {
+  if (!paradas.length) return [];
+  const p = paradas.slice(0, 16).map((x) => `${x.op}:${encodeURIComponent(x.cod)}`).join(',');
+  return (await json<{ resultados: RespuestaLlegadas[] }>(`/api/llegadas/lote?p=${p}`)).resultados;
+}
 export const vehiculosEmt = () => json<{ vehiculos: VehiculoRT[]; error?: string }>('/api/vehiculos/emt');
 export const vehiculosMb = (linea: string, paradas: string[]) =>
   json<{ vehiculos: VehiculoRT[] }>(`/api/vehiculos/mb?linea=${encodeURIComponent(linea)}&paradas=${paradas.map(encodeURIComponent).join(',')}`);

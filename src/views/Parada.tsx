@@ -8,6 +8,7 @@ import { avisosDeLinea, llegadas } from '../lib/api';
 import { datos, salidasParada } from '../lib/datos';
 import { ir, volver } from '../lib/ruta';
 import { mapa } from '../App';
+import { cadaVisible } from '../lib/visible';
 
 interface Fila { linea: number | null; corto: string; destino: string; hora: number; directo: boolean; retraso: number | null; noPasa: boolean; viaje: number | null }
 
@@ -32,8 +33,8 @@ export function ParadaVista({ id }: { id: string }) {
       ahora.value = ahoraMadrid();
     };
     cargar();
-    const t = setInterval(cargar, 20000);
-    return () => { vivo = false; clearInterval(t); };
+    const parar = cadaVisible(cargar, 20000); // en pausa con la app en segundo plano
+    return () => { vivo = false; parar(); };
   }, [id]);
   useEffect(() => {
     const m = mapa.value;

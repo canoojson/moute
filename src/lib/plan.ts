@@ -3,7 +3,7 @@ import type { ConsultaPlan } from '../../shared/planificador.ts';
 import type { Itinerario, Overlay } from '../../shared/raptor.ts';
 import { ahoraMadrid } from '../../shared/datos.ts';
 import { emparejar, overlayDesde, type Aviso } from '../../shared/tiempo-real.ts';
-import { llegadas, restricciones } from './api';
+import { llegadasLote, restricciones } from './api';
 import type { Datos } from './datos';
 
 /** Tope para un cálculo en el worker: si se pasa, se da por fallido (nunca se queda cargando). */
@@ -81,14 +81,13 @@ async function afinar(d: Datos, q: Omit<ConsultaPlan, 'overlay'>, base: Overlay,
   const subidas = new Set<number>();
   for (const it of r1) for (const t of it.tramos) if (t.tipo === 'vehiculo' && subidas.size < 10) subidas.add(t.desde);
   if (!subidas.size) return false;
-  const res = await Promise.all([...subidas].map(async (s) => {
-    const p = d.red.paradas[s];
-    try {
-      const r = await Promise.race([llegadas(p.op, p.cod), new Promise<never>((_, rej) => setTimeout(() => rej(new Error('lento')), 5000))]);
-      if (r.error || !r.llegadas.length) return null;
-      return emparejar(d.red, d.tt, s, r.llegadas, ahora.dia, ahora.seg);
-    } catch { return null; }
-  }));
+  // Los paneles de todas las paradas de subida en UNA petición (el Worker corta cada estación a ~3 s).
+  const lista = [...subidas];
+  const resp = await Promise.race([
+    llegadasLote(lista.map((s) => d.red.paradas[s])),
+    new Promise<never>((_, rej) => setTimeout(() => rej(new Error('lento')), 6000)),
+  ]);
+  const res = resp.map((r, k) => (r.error || !r.llegadas.length ? null : emparejar(d.red, d.tt, lista[k], r.llegadas, ahora.dia, ahora.seg)));
   const validos = res.filter((x): x is NonNullable<typeof x> => !!x);
   if (!validos.length) return false;
   const vivos = new Set<number>();

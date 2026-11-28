@@ -6,22 +6,27 @@ import { emparejar, normLinea } from '../../shared/tiempo-real.ts';
 import { paradasParaAjustar, retrasosPorViaje } from './ajuste';
 import type { Mapa } from '../mapa';
 import { almacen } from './almacen';
-import { llegadas, vehiculosEmt, vehiculosMb } from './api';
+import { llegadasLote, vehiculosEmt, vehiculosMb } from './api';
 import type { Datos } from './datos';
 import { sentidosLinea } from './datos';
 import { vehiculosEstimados } from './estimadas';
 import { ruta } from './ruta';
+import { cadaVisible, visible } from './visible';
 
 /** Líneas de la ruta que se está viendo en el planificador (si hay). */
 export const lineasPlan = signal<number[] | null>(null);
 /** Cuántos vehículos hay en directo / estimados de la línea abierta (para la ficha). */
 export const resumenVehiculos = signal<{ directo: number; estimados: number; ajustados: number } | null>(null);
 
+/** Cada cuánto se refrescan vehículos EMT/MetroBus y cada cuánto se vuelven a leer los paneles para ajustar. */
+export const REFRESCO_MS = 20000;
+export const AJUSTE_MS = 40000;
+
 export function controlarVehiculos(d: Datos, mapa: Mapa) {
   let emt: VehiculoRT[] = [];
   let emtHora = 0;
   const mb = new Map<number, VehiculoRT[]>(); // línea -> vehículos
-  let temporizador: ReturnType<typeof setInterval> | null = null;
+  let arrancado = false;
   // Retrasos por viaje sacados de los paneles de llegadas (para ajustar las posiciones estimadas).
   let retrasos = new Map<number, number>();
   let ajusteClave = '', ajusteHora = 0;
@@ -42,6 +47,7 @@ export function controlarVehiculos(d: Datos, mapa: Mapa) {
   };
 
   async function refrescarRT() {
+    if (!visible.value) return; // en segundo plano no se pide nada
     const { lineas, general } = lineasObjetivo();
     const f = almacen.value.filtros;
     const quiereEmt = f.emt && (general || [...lineas].some((l) => d.red.lineas[l].op === 'emt'));
@@ -78,16 +84,13 @@ export function controlarVehiculos(d: Datos, mapa: Mapa) {
     if (!estimadas.length) { retrasos = new Map(); return; }
     const paradas = paradasParaAjustar(d, estimadas, general);
     const clave = paradas.join(',');
-    if (clave === ajusteClave && Date.now() - ajusteHora < 25000) return;
+    if (clave === ajusteClave && Date.now() - ajusteHora < AJUSTE_MS) return;
     ajusteClave = clave; ajusteHora = Date.now();
     const { dia, seg } = ahoraMadrid();
-    const listas = await Promise.all(paradas.map(async (i) => {
-      const s = d.red.paradas[i];
-      try {
-        const r = await llegadas(s.op, s.cod);
-        return r.error ? [] : emparejar(d.red, d.tt, i, r.llegadas, dia, seg).emparejadas;
-      } catch { return []; }
-    }));
+    // Todos los paneles en una sola petición (antes, una por estación).
+    let resp: Awaited<ReturnType<typeof llegadasLote>> = [];
+    try { resp = await llegadasLote(paradas.map((i) => d.red.paradas[i])); } catch { return; } // sin conexión: horario
+    const listas = resp.map((r, k) => (r.error ? [] : emparejar(d.red, d.tt, paradas[k], r.llegadas, dia, seg).emparejadas));
     retrasos = retrasosPorViaje(listas);
   }
 
@@ -138,8 +141,9 @@ export function controlarVehiculos(d: Datos, mapa: Mapa) {
     pintar();
     refrescarRT();
   });
-  if (!temporizador) {
-    temporizador = setInterval(refrescarRT, 15000);
-    setInterval(pintar, 5000);
+  if (!arrancado) {
+    arrancado = true;
+    cadaVisible(refrescarRT, REFRESCO_MS);
+    cadaVisible(pintar, 5000);
   }
 }

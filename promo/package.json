@@ -1,0 +1,9 @@
+{
+  "name": "moute-promo",
+  "private": true,
+  "type": "module",
+  "description": "Scripts de medición y de material de promoción de Mou-te (no forman parte de la app).",
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

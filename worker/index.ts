@@ -87,18 +87,52 @@ async function llegadasMb(cod: string): Promise<LlegadaRT[]> {
 
 const LLEGADAS = { emt: llegadasEmt, fgv: llegadasFgv, mb: llegadasMb } as const;
 
+const COD_VALIDO = /^[A-Za-z0-9_-]{1,20}$/;
+/** Tope de cada estación dentro de un lote: si tarda más, el lote sale sin ella (y la caché se llena igual). */
+const TOPE_LOTE_MS = 3000;
+const MAX_LOTE = 16;
+
+/** Llegadas de una parada con la caché compartida (20 s), con los minutos ya descontados. */
+async function llegadasDe(op: keyof typeof LLEGADAS, cod: string, aviva?: (p: Promise<unknown>) => void): Promise<RespuestaLlegadas> {
+  const p = cacheado<RespuestaLlegadas>(`ll:${op}:${cod}`, 20, async () => ({ op, parada: cod, obtenido: Date.now(), llegadas: await LLEGADAS[op](cod) }));
+  aviva?.(p.catch(() => {}));
+  try {
+    const r = await p;
+    // Los minutos son relativos al momento en que se obtuvieron: descuenta lo que haya pasado en caché.
+    const pasado = Math.floor((Date.now() - r.obtenido) / 60000);
+    return { ...r, llegadas: r.llegadas.map((l) => ({ ...l, min: Math.max(0, l.min - pasado) })) };
+  } catch (e) {
+    return { op, parada: cod, obtenido: Date.now(), llegadas: [], error: String((e as Error).message ?? e) };
+  }
+}
+
+app.get('/api/llegadas/lote', async (c) => {
+  // ?p=fgv:70,emt:2219,…  (máximo 16). Una sola petición para todos los paneles que ajustan vehículos.
+  const lista = [...new Set((c.req.query('p') ?? '').split(',').filter(Boolean))];
+  const pares = lista.map((x) => x.split(':') as [string, string]);
+  if (!pares.length || pares.length > MAX_LOTE || pares.some(([op, cod]) => !(op in LLEGADAS) || !COD_VALIDO.test(cod ?? ''))) {
+    return c.json({ error: `parámetros no válidos (de 1 a ${MAX_LOTE} paradas op:código)` }, 400);
+  }
+  const t0 = Date.now();
+  // waitUntil: si una estación se pasa del tope, su consulta sigue y deja la caché lista para la próxima vez.
+  let ctx: { waitUntil(p: Promise<unknown>): void } | undefined;
+  try { ctx = c.executionCtx; } catch { /* tests */ }
+  const aviva = ctx ? (p: Promise<unknown>) => ctx!.waitUntil(p) : undefined;
+  const resultados = await Promise.all(pares.map(async ([op, cod]) => {
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    const tope = new Promise<RespuestaLlegadas>((res) => {
+      reloj = setTimeout(() => res({ op: op as RespuestaLlegadas['op'], parada: cod, obtenido: Date.now(), llegadas: [], error: 'lento' }), TOPE_LOTE_MS);
+    });
+    try { return await Promise.race([llegadasDe(op as keyof typeof LLEGADAS, cod, aviva), tope]); } finally { clearTimeout(reloj); }
+  }));
+  return c.json({ resultados, ms: Date.now() - t0 }, 200, { 'Cache-Control': 'no-store' });
+});
+
 app.get('/api/llegadas/:op/:cod', async (c) => {
   const op = c.req.param('op') as keyof typeof LLEGADAS;
   const cod = c.req.param('cod');
-  if (!(op in LLEGADAS) || !/^[A-Za-z0-9_-]{1,20}$/.test(cod)) return c.json({ error: 'parámetros no válidos' }, 400);
-  try {
-    const r = await cacheado<RespuestaLlegadas>(`ll:${op}:${cod}`, 20, async () => ({ op, parada: cod, obtenido: Date.now(), llegadas: await LLEGADAS[op](cod) }));
-    // Los minutos son relativos al momento en que se obtuvieron: descuenta lo que haya pasado en caché.
-    const pasado = Math.floor((Date.now() - r.obtenido) / 60000);
-    return c.json({ ...r, llegadas: r.llegadas.map((l) => ({ ...l, min: Math.max(0, l.min - pasado) })) }, 200, { 'Cache-Control': 'no-store' });
-  } catch (e) {
-    return c.json({ op, parada: cod, obtenido: Date.now(), llegadas: [], error: String((e as Error).message ?? e) } satisfies RespuestaLlegadas, 200, { 'Cache-Control': 'no-store' });
-  }
+  if (!(op in LLEGADAS) || !COD_VALIDO.test(cod)) return c.json({ error: 'parámetros no válidos' }, 400);
+  return c.json(await llegadasDe(op, cod), 200, { 'Cache-Control': 'no-store' });
 });
 
 // ---------------- vehículos ----------------

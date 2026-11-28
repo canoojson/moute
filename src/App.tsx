@@ -16,6 +16,9 @@ import { Inicio } from './views/Inicio';
 import { LineaVista } from './views/Linea';
 import { ParadaVista } from './views/Parada';
 import { Planificador } from './views/Planificador';
+import { cadaVisible } from './lib/visible';
+import { abrirTour, pasoTour, tocaTour } from './lib/tour';
+import { Tour } from './views/Tour';
 
 export const mapa = signal<Mapa | null>(null);
 /** Altura de la hoja inferior en móvil: 0 recogida, 1 media, 2 completa. */
@@ -23,7 +26,7 @@ export const hoja = signal<0 | 1 | 2>(1);
 
 iniciarDatos();
 refrescarAvisos();
-setInterval(refrescarAvisos, 120_000);
+cadaVisible(refrescarAvisos, 120_000);
 
 export function App() {
   const ref = useRef<HTMLDivElement>(null);
@@ -42,6 +45,10 @@ export function App() {
   });
 
   useEffect(() => effect(() => { const m = mapa.value; if (m) m.filtrar(almacen.value.filtros); }), []);
+  // Primera visita: se ofrece el tour en la pantalla de inicio, cuando ya se ve la app.
+  useEffect(() => effect(() => {
+    if (datos.value && ruta.value.vista === 'inicio' && pasoTour.peek() === null && tocaTour()) setTimeout(() => { if (tocaTour() && ruta.peek().vista === 'inicio') abrirTour(); }, 600);
+  }), []);
   useEffect(() => effect(() => { const m = mapa.value, p = posicion.value; if (m && p) m.miPosicion(p.lat, p.lon, p.precision); }), []);
   // Al cambiar de vista, la hoja vuelve a media altura.
   useEffect(() => effect(() => { void ruta.value.vista; void ruta.value.id; hoja.value = 1; }), []);
@@ -89,6 +96,7 @@ export function App() {
         <div class="panel-contenido">{vista}</div>
       </aside>
       {buscando.value && d && <Buscador cerrar={() => { buscando.value = false; }} />}
+      {d && <Tour />}
     </div>
   );
 }

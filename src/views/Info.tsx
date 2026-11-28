@@ -1,6 +1,7 @@
 import { OPERADORES } from '../../shared/datos.ts';
 import { datos, estadoFeeds } from '../lib/datos';
-import { volver } from '../lib/ruta';
+import { ir, volver } from '../lib/ruta';
+import { abrirTour } from '../lib/tour';
 
 const f = (s: string) => `${s.slice(6)}/${s.slice(4, 6)}/${s.slice(0, 4)}`;
 
@@ -26,6 +27,7 @@ export function Info() {
       </ul>
       <p>Iconos: <span class="directo"><i /></span> en directo · 🕒 programado · ⚠ afectado por incidencia.</p>
       <p>Vehículos en el mapa: ● posición real (GPS) · ◐ estimada y ajustada con el retraso de los paneles en directo · ○ estimada solo con el horario.</p>
+      <p><button class="boton secundario" onClick={() => { ir(''); setTimeout(abrirTour, 300); }}>❓ Ver el tour</button></p>
       <h3>Privacidad</h3>
       <p>No hay cuentas ni registro. Tus favoritos, lugares guardados y recientes se quedan en este dispositivo. Tu ubicación solo se usa en tu móvil para calcular rutas; las búsquedas de direcciones pasan por nuestro servidor (sin guardar quién las hace) hacia OpenStreetMap.</p>
       <h3>Créditos</h3>

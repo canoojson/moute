@@ -13,6 +13,7 @@ import { planificarTR, type FasePlan, type Opcion } from '../lib/plan';
 import { ruta, volver } from '../lib/ruta';
 import { lineasPlan } from '../lib/vehiculos';
 import { hoja, mapa } from '../App';
+import { cadaVisible } from '../lib/visible';
 
 interface Sitio extends Punto { nombre: string; gps?: boolean }
 
@@ -121,8 +122,7 @@ export function Planificador() {
   // «Ahora»: refresca cada minuto para seguir el tiempo real.
   useEffect(() => {
     if (modo.value !== 'ahora') return;
-    const t = setInterval(() => { if (origen.value && destino.value && !calculando.value) calcular(); }, 60000);
-    return () => clearInterval(t);
+    return cadaVisible(() => { if (origen.value && destino.value && !calculando.value) calcular(); }, 60000);
   }, [modo.value]);
 
   // Pinta la opción elegida (o la primera) y pide los trazados a pie.

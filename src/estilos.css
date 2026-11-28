@@ -172,7 +172,8 @@ h2, h3, h4 { margin: 0; }
 .alerta-feed { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--rojo) 14%, var(--fondo)); font-size: 14px; }
 .mini-salidas { display: flex; gap: 10px; margin-top: 4px; font-size: 13px; color: var(--tenue); flex-wrap: wrap; }
 .mini-salidas > span { display: inline-flex; gap: 4px; align-items: center; }
-.pie-app { margin: 28px 0 8px; text-align: center; font-size: 13px; }
+.pie-app { margin: 28px 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-size: 13px; }
+.pie-app .enlace { font-size: 13px; }
 
 /* ---------- fichas ---------- */
 .ficha-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -298,3 +299,21 @@ h2, h3, h4 { margin: 0; }
 
 .avisos-plegados { margin-top: 16px; }
 .avisos-plegados summary { cursor: pointer; font-weight: 600; color: var(--ambar); font-size: 14px; padding: 8px 0; }
+
+/* ---------------- tour de bienvenida ---------------- */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour-velo { position: absolute; inset: 0; background: rgba(10, 12, 16, 0.55); }
+.tour-foco { position: absolute; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(10, 12, 16, 0.55); outline: 3px solid var(--acento); transition: all 0.25s ease; pointer-events: none; }
+.tour-tarjeta { position: absolute; left: 50%; transform: translateX(-50%); width: min(92vw, 380px); box-sizing: border-box; background: var(--fondo); color: var(--texto); border-radius: 18px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); outline: none; }
+.tour-tarjeta.centro { top: 50%; transform: translate(-50%, -50%); }
+.tour-tarjeta.arriba { top: max(16px, env(safe-area-inset-top)); }
+.tour-tarjeta.abajo { bottom: max(16px, env(safe-area-inset-bottom)); }
+.tour-tarjeta h2 { margin: 2px 0 8px; font-size: 18px; color: var(--acento); }
+.tour-tarjeta p { margin: 0 0 10px; line-height: 1.45; font-size: 15px; }
+.tour-paso { font-size: 12px !important; color: var(--tenue); margin: 0 !important; text-transform: uppercase; letter-spacing: 0.04em; }
+.tour-puntos { display: flex; gap: 6px; justify-content: center; margin: 4px 0 12px; }
+.tour-puntos span { width: 7px; height: 7px; border-radius: 50%; background: var(--borde); }
+.tour-puntos span.on { background: var(--acento); width: 18px; border-radius: 4px; }
+.tour-botones { display: flex; align-items: center; gap: 8px; }
+.tour-botones .boton { padding: 9px 16px; }
+@media (prefers-reduced-motion: reduce) { .tour-foco { transition: none; } }
