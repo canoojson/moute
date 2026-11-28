@@ -1,6 +1,7 @@
 // Posiciones estimadas a partir del horario: dónde «debería» estar cada vehículo ahora mismo.
 import { ahoraMadrid, diaNum, servicioActivo } from '../../shared/datos.ts';
 import type { Datos } from './datos';
+import { puntoEnTramo } from './geometria';
 
 export interface VehiculoEstimado {
   viaje: number;
@@ -37,13 +38,9 @@ export function vehiculosEstimados(d: Datos, lineas: Set<number>, retrasos?: Map
         while (k < n - 2 && tt.horas[fila + k + 1] <= t) k++;
         const t0 = tt.horas[fila + k], t1 = tt.horas[fila + k + 1];
         const f = t1 > t0 ? (t - t0) / (t1 - t0) : 0;
-        const a = red.paradas[tt.patParadas[ini + k]], b = red.paradas[tt.patParadas[ini + k + 1]];
-        out.push({
-          viaje: v, linea,
-          lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f,
-          destino: red.destinos[tt.viajeDestino[v]],
-          rumbo: (Math.atan2((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat) * 180) / Math.PI,
-        });
+        // Sobre el trazado real del tramo (no en línea recta entre las dos paradas).
+        const pt = puntoEnTramo(d, p, k, f);
+        out.push({ viaje: v, linea, lat: pt.lat, lon: pt.lon, destino: red.destinos[tt.viajeDestino[v]], rumbo: pt.rumbo });
       }
     }
   }

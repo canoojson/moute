@@ -5,9 +5,9 @@ import urlWorkerMapa from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 // MapLibre 6 busca su worker junto a su propio módulo; con Vite hay que decirle dónde queda.
 setWorkerUrl(urlWorkerMapa);
-import { decodificarPolyline } from '../shared/datos.ts';
 import type { Itinerario } from '../shared/raptor.ts';
 import type { Datos } from './lib/datos';
+import { geometriaPatron } from './lib/geometria';
 
 type FC = GeoJSON.FeatureCollection;
 const vacia = (): FC => ({ type: 'FeatureCollection', features: [] });
@@ -28,38 +28,7 @@ export interface Mapa {
   miPosicion(lat: number, lon: number, precision: number): void;
 }
 
-/** Coordenadas [lon, lat] de un patrón (trazado si lo hay, paradas si no). */
-export function geometriaPatron(d: Datos, p: number, desdePos = 0, hastaPos?: number): [number, number][] {
-  const { tt, red } = d;
-  const ini = tt.patParadasIni[p], fin = tt.patParadasIni[p + 1];
-  const paradas = Array.from(tt.patParadas.subarray(ini, fin)).map((s) => red.paradas[s]);
-  const a = paradas[desdePos], b = paradas[hastaPos ?? paradas.length - 1];
-  const tz = tt.patTrazado[p];
-  if (tz >= 0) {
-    const pts = trazadoCache(d, tz);
-    // Recorta el trazado entre los puntos más cercanos a la parada de subida y la de bajada.
-    const cerca = (lat: number, lon: number, desde: number) => {
-      let mejor = desde, md = Infinity;
-      for (let i = desde; i < pts.length; i++) {
-        const dd = (pts[i][0] - lat) ** 2 + (pts[i][1] - lon) ** 2;
-        if (dd < md) { md = dd; mejor = i; }
-      }
-      return mejor;
-    };
-    const i0 = desdePos === 0 ? 0 : cerca(a.lat, a.lon, 0);
-    const i1 = hastaPos === undefined ? pts.length - 1 : cerca(b.lat, b.lon, i0);
-    const tramo = pts.slice(i0, i1 + 1).map(([la, lo]) => [lo, la] as [number, number]);
-    if (tramo.length >= 2) return [[a.lon, a.lat], ...tramo, [b.lon, b.lat]];
-  }
-  return paradas.slice(desdePos, (hastaPos ?? paradas.length - 1) + 1).map((s) => [s.lon, s.lat]);
-}
-
-const cacheTz = new Map<number, [number, number][]>();
-function trazadoCache(d: Datos, i: number) {
-  let v = cacheTz.get(i);
-  if (!v) { v = decodificarPolyline(d.red.trazados[i]); cacheTz.set(i, v); }
-  return v;
-}
+export { geometriaPatron };
 
 export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
   const m = new MLMap({
