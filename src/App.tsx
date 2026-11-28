@@ -16,6 +16,7 @@ import { Inicio } from './views/Inicio';
 import { LineaVista } from './views/Linea';
 import { ParadaVista } from './views/Parada';
 import { Planificador } from './views/Planificador';
+import { ElegirSitio } from './views/ElegirSitio';
 import { cadaVisible } from './lib/visible';
 import { abrirTour, pasoTour, tocaTour } from './lib/tour';
 import { Tour } from './views/Tour';
@@ -62,7 +63,10 @@ export function App() {
   else if (!d) vista = <Cargando texto="Cargando horarios de EMT, Metrovalencia y MetroBus…" />;
   else if (r.vista === 'parada') vista = <ParadaVista key={r.id} id={r.id!} />;
   else if (r.vista === 'linea') vista = <LineaVista key={r.id} id={r.id!} />;
-  else if (r.vista === 'ir') vista = <Planificador />;
+  else if (r.vista === 'ir') {
+    const g = r.params.get('guardar');
+    vista = g === 'casa' || g === 'trabajo' ? <ElegirSitio key={g} etiqueta={g} /> : <Planificador />;
+  }
   else if (r.vista === 'avisos') vista = <Avisos />;
   else if (r.vista === 'info') vista = <Info />;
   else vista = <Inicio />;

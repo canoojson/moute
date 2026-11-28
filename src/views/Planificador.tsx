@@ -5,7 +5,7 @@ import type { Punto } from '../../shared/planificador.ts';
 import type { Tramo } from '../../shared/raptor.ts';
 import { normTexto } from '../../shared/tiempo-real.ts';
 import { ChipLinea, Directo, Estado, TarjetaAviso, Vacio } from '../componentes';
-import { almacen, apuntarReciente, guardarLugar, type LugarGuardado } from '../lib/almacen';
+import { almacen, apuntarReciente, type LugarGuardado } from '../lib/almacen';
 import { buscarLugares, nombreDeLugar, rutaPie, type Lugar } from '../lib/api';
 import { datos, hoyMadrid } from '../lib/datos';
 import { pedirPosicion, posicion } from '../lib/geo';
@@ -15,7 +15,7 @@ import { lineasPlan } from '../lib/vehiculos';
 import { hoja, mapa } from '../App';
 import { cadaVisible } from '../lib/visible';
 
-interface Sitio extends Punto { nombre: string; gps?: boolean }
+export interface Sitio extends Punto { nombre: string; gps?: boolean }
 
 /** «39.47, -0.37», «39.47 -0.37», enlaces de Google/Apple/OSM con coordenadas. */
 export function coordenadasDe(texto: string): Punto | null {
@@ -43,7 +43,6 @@ export function Planificador() {
   const params = ruta.value.params;
   const origen = useSignal<Sitio | null>(leerSitio(params, 'o'));
   const destino = useSignal<Sitio | null>(leerSitio(params, 'd'));
-  const guardarComo = params.get('guardar');
   const modo = useSignal<'ahora' | 'salir' | 'llegar'>('ahora');
   const hora = useSignal(hhmm(ahoraMadrid().seg + 600));
   const fecha = useSignal(hoyMadrid());
@@ -111,9 +110,6 @@ export function Planificador() {
   // Recalcula al cambiar origen, destino o la hora.
   useEffect(() => {
     if (!origen.value || !destino.value) { opciones.value = null; mapa.value?.plan(null); return; }
-    if (guardarComo && destino.value && !destino.value.gps) {
-      guardarLugar({ nombre: destino.value.nombre, lat: destino.value.lat, lon: destino.value.lon, etiqueta: guardarComo });
-    }
     apuntarReciente({ tipo: 'lugar', lugar: { nombre: destino.value.nombre, lat: destino.value.lat, lon: destino.value.lon } });
     calcular();
     mapa.value?.encuadrar([[origen.value.lon, origen.value.lat], [destino.value.lon, destino.value.lat]]);
@@ -160,7 +156,7 @@ export function Planificador() {
     <div class="planificador">
       <div class="ficha-cab">
         <button class="volver" onClick={() => (sel ? (elegida.value = null) : volver())} aria-label="Volver">‹</button>
-        <h2 class="crece">{sel ? 'Tu ruta' : guardarComo ? `Elige ${guardarComo === 'casa' ? 'tu casa' : 'tu trabajo'}` : '¿A dónde vas?'}</h2>
+        <h2 class="crece">{sel ? 'Tu ruta' : '¿A dónde vas?'}</h2>
       </div>
 
       {!sel && (
@@ -314,8 +310,8 @@ function Detalle({ o, origen, destino }: { o: Opcion; origen: Sitio; destino: Si
 }
 
 /** Campo de texto con sugerencias: mis lugares, paradas, lugares del mapa y coordenadas. */
-function CampoLugar({ etiqueta, punto, valor, cambiar, elegirMapa, autofoco }: {
-  etiqueta: string; punto: 'o' | 'd'; valor: Sitio | null; cambiar: (s: Sitio | null) => void; elegirMapa: () => void; autofoco?: boolean;
+export function CampoLugar({ etiqueta, punto, valor, cambiar, elegirMapa, autofoco, placeholder }: {
+  etiqueta: string; punto: 'o' | 'd'; valor: Sitio | null; cambiar: (s: Sitio | null) => void; elegirMapa: () => void; autofoco?: boolean; placeholder?: string;
 }) {
   const d = datos.value!;
   const texto = useSignal('');
@@ -345,7 +341,7 @@ function CampoLugar({ etiqueta, punto, valor, cambiar, elegirMapa, autofoco }: {
   return (
     <div class={`campo ${editando.value ? 'abierto' : ''}`}>
       <span class={`marca-campo ${punto}`} />
-      <input ref={ref} type="search" enterKeyHint="search" placeholder={punto === 'o' ? 'Origen' : 'Destino: dirección, sitio o coordenadas'} aria-label={etiqueta}
+      <input ref={ref} type="search" enterKeyHint="search" placeholder={placeholder ?? (punto === 'o' ? 'Origen' : 'Destino: dirección, sitio o coordenadas')} aria-label={etiqueta}
         value={editando.value ? texto.value : valor?.nombre ?? ''}
         onFocus={() => { editando.value = true; texto.value = valor && !valor.gps ? valor.nombre : ''; }}
         onInput={(e) => { texto.value = (e.target as HTMLInputElement).value; }}

@@ -265,13 +265,15 @@ app.get('/api/inverso', async (c) => {
   if (!isFinite(lat) || !isFinite(lon)) return c.json({ error: 'coordenadas no válidas' }, 400);
   if (!dentroDeCuota(c.req.header('cf-connecting-ip') ?? 'x')) return c.json({ nombre: null }, 429);
   try {
-    const nombre = await cacheado<string | null>(`inv:${lat.toFixed(4)},${lon.toFixed(4)}`, 86400 * 7, async () => {
+    const r = await cacheado<{ nombre: string | null; direccion: string | null }>(`inv2:${lat.toFixed(4)},${lon.toFixed(4)}`, 86400 * 7, async () => {
       const j = (await (await traer(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}&limit=1`, { headers: { 'User-Agent': UA_APP }, timeout: 5000 })).json()) as { features: { properties: Record<string, string> }[] };
       const p = j.features[0]?.properties;
-      if (!p) return null;
-      return p.name || [p.street, p.housenumber].filter(Boolean).join(' ') || p.district || p.city || null;
+      if (!p) return { nombre: null, direccion: null };
+      // Dirección (calle y número): es lo que interesa para guardar casa o trabajo.
+      const direccion = [p.street, p.housenumber].filter(Boolean).join(' ') || null;
+      return { nombre: p.name || direccion || p.district || p.city || null, direccion };
     });
-    return c.json({ nombre }, 200, { 'Cache-Control': 'public, max-age=86400' });
+    return c.json(r, 200, { 'Cache-Control': 'public, max-age=86400' });
   } catch {
     return c.json({ nombre: null });
   }

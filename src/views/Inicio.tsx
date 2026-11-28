@@ -38,8 +38,12 @@ export function Inicio() {
         <span><strong>¿A dónde vas?</strong><small>Dirección, local, restaurante o coordenadas</small></span>
       </button>
       <div class="atajos">
-        <button class="atajo" onClick={() => (casa ? irA(casa) : ir('ir?guardar=casa'))}>🏠 {casa ? 'Casa' : 'Añadir casa'}</button>
-        <button class="atajo" onClick={() => (trabajo ? irA(trabajo) : ir('ir?guardar=trabajo'))}>💼 {trabajo ? 'Trabajo' : 'Añadir trabajo'}</button>
+        {([['casa', '🏠', 'Casa', casa], ['trabajo', '💼', 'Trabajo', trabajo]] as const).map(([k, ico, nombre, l]) => (
+          <div class="atajo-caja">
+            <button class="atajo" onClick={() => (l ? irA(l) : ir(`ir?guardar=${k}`))}>{ico} {l ? nombre : `Añadir ${k}`}</button>
+            {l && <button class="atajo-editar" onClick={() => ir(`ir?guardar=${k}`)} aria-label={`Cambiar ${k}`} title={`Cambiar ${k}`}>✎</button>}
+          </div>
+        ))}
       </div>
 
       {feeds.map((f) => (

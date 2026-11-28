@@ -24,7 +24,7 @@ export const vehiculosMb = (linea: string, paradas: string[]) =>
 
 export interface Lugar { nombre: string; detalle: string; lat: number; lon: number; tipo: string }
 export const buscarLugares = (q: string, signal?: AbortSignal) => json<{ lugares: Lugar[]; error?: string }>(`/api/buscar?q=${encodeURIComponent(q)}`, { signal });
-export const nombreDeLugar = (lat: number, lon: number) => json<{ nombre: string | null }>(`/api/inverso?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`);
+export const nombreDeLugar = (lat: number, lon: number) => json<{ nombre: string | null; direccion?: string | null }>(`/api/inverso?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`);
 export const rutaPie = (de: [number, number], a: [number, number]) =>
   json<{ puntos: [number, number][] | null; metros?: number; seg?: number }>(`/api/pie?de=${de.join(',')}&a=${a.join(',')}`);
 
