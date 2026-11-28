@@ -85,3 +85,10 @@ Medida «después» por pantalla: ver promo/medida-despues.txt (si está incompl
 - Planificador regrabado tras ese arreglo; leyenda ● ◐ ○ dibujada con CSS en el compositor.
 - Montaje: `scripts/montar.sh <fotogramas> <linea.json> <salida.mp4> [LUFS]`; subtítulos: `scripts/subtitulos.mjs`.
 - Música: promo/assets/easy-lemon.mp3 (copiada de airpods-video; no va a git).
+
+## 28-11 ~20:30
+- Hechos: vídeo horizontal y vertical montados (out/), SRT, miniatura, carrusel/publicación/historias, textos-publicacion.md, promo/LEEME.md, scripts/verificar.sh.
+- En marcha: scripts/clips.sh (5 clips).
+- Pendiente: (1) montar.sh a yuv420p rango TV (ahora sale yuvj420p); (2) recomponer los fotogramas borrados del planificador
+  (render/horizontal 2071–3510, render/vertical 1171–2550) por el ajuste de texto: `node scripts/componer.mjs lineas/horizontal.json render/horizontal 2`
+  (reanuda solo los que faltan) y lo mismo con vertical; (3) volver a montar todo; (4) verificar.sh > verificacion.md y revisar fotogramas de clips.
