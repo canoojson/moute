@@ -74,3 +74,7 @@ Se puntuó el cambio entre cada fotograma y el anterior en los 7 vídeos (`ffmpe
 Clip «sin conexión» regenerado entero en carpetas aparte (sin tocar el material final), 28-11-2026 ~21:35:
 `capturar-app.mjs` (grabación nueva en producción, 10 s) → `componer.mjs` (990 fotogramas, 84 s) → `montar.sh` → `subtitulos.mjs`.
 Total 1 min 42 s. Resultado: 1080×1920, 60 fps, 990 fotogramas, 16,5 s, yuv420p, −14,0 LUFS, SRT es/en; fotograma de t=8 s revisado (ruta calculada sin conexión, «Programado»). Las carpetas de prueba se borraron después.
+
+## Revisión a mano, un fotograma por segundo
+
+247 fotogramas (1 por segundo de los 7 vídeos finales: YouTube 76, vertical 60, clips 111) revisados uno a uno en hojas de contactos: sin textos cortados, sin pantallas de carga ni errores de la app, cada texto acompaña a su pantalla, «App no oficial» en todas las escenas; los únicos fotogramas vacíos son los fundidos de 0,45 s entre portada, escena y cierre.
