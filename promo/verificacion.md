@@ -68,3 +68,9 @@ Se puntuó el cambio entre cada fotograma y el anterior en los 7 vídeos (`ffmpe
 | Clip planificador | 18,00 s (0,045) · 12,50 s (0,042) · 5,60 s (0,041) |
 | Clip sin conexión | 6,70 s (0,036) · 11,92 s (0,009) · 11,58 s (0,007) |
 | Clip tiempo real | 17,20 s (0,040) · 20,42 s (0,009) · 20,15 s (0,008) |
+
+## Prueba de reproducibilidad (de cero)
+
+Clip «sin conexión» regenerado entero en carpetas aparte (sin tocar el material final), 28-11-2026 ~21:35:
+`capturar-app.mjs` (grabación nueva en producción, 10 s) → `componer.mjs` (990 fotogramas, 84 s) → `montar.sh` → `subtitulos.mjs`.
+Total 1 min 42 s. Resultado: 1080×1920, 60 fps, 990 fotogramas, 16,5 s, yuv420p, −14,0 LUFS, SRT es/en; fotograma de t=8 s revisado (ruta calculada sin conexión, «Programado»). Las carpetas de prueba se borraron después.
