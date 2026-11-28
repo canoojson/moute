@@ -46,3 +46,11 @@ Subtítulos:
 - `clips/mou-te-sin-conexion.es.srt`: 3 subtítulos, último hasta 00:00:16,300
 - `clips/mou-te-tiempo-real.en.srt`: 4 subtítulos, último hasta 00:00:24,800
 - `clips/mou-te-tiempo-real.es.srt`: 4 subtítulos, último hasta 00:00:24,800
+
+## Revisión a mano (28-11-2026, ~21:20)
+
+- Fotogramas cada 2 s extraídos de **los 7 MP4 finales** (`ffmpeg -vf fps=1/2`): YouTube (38), vertical (30) y los 5 clips (55). Revisados uno a uno: ningún texto cortado, ninguna pantalla de carga ni error de la app, el texto de cada momento coincide con lo que se ve en el móvil (el cambio «Las mejores combinaciones» → «Paso a paso» cae en el toque de la ruta), «App no oficial» visible en todas las escenas. Los únicos fotogramas vacíos son los fundidos de 0,45 s entre portada/escena/cierre.
+- Miniatura (`youtube/miniatura.jpg`), carrusel, publicación, historias y portadas revisadas una a una (tamaños arriba).
+- SRT: castellano e inglés revisados; sus tiempos salen de la misma línea de tiempo que los textos en pantalla.
+- `.gitignore`: `promo/out`, `promo/render`, `promo/node_modules` y `promo/assets` ignorados (`git check-ignore -v` comprobado). En git solo están scripts, líneas de tiempo, compositor y documentación.
+- Medidas de peticiones «antes» y «después» hechas con el mismo script (`scripts/medir-peticiones.mjs`, 120 s por pantalla, mismas pantallas y trayectos), el mismo día, en producción y con servicio (17:10 y 17:35).
