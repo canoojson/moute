@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mou-te · compositor de vídeo</title>
+<link rel="stylesheet" href="compositor.css">
+</head>
+<body>
+<div id="lienzo">
+  <div class="fondo"><svg class="trazos" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M-40 820 C 300 760, 420 520, 760 500 S 1300 620, 1980 300" />
+    <path d="M-40 260 C 260 320, 520 200, 820 300 S 1400 760, 1980 820" />
+    <path d="M300 -40 C 340 300, 200 560, 420 800 S 600 1000, 640 1120" />
+    <path d="M1500 -40 C 1460 260, 1620 520, 1480 760 S 1380 980, 1420 1120" />
+  </svg></div>
+
+  <!-- Portada / cierre -->
+  <section class="tarjeta" id="intro">
+    <div class="logo-grande"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#d6336c"/><path d="M8 22V10l8 7 8-7v12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Mou-te</h1>
+    <p class="lema" data-k="lema"></p>
+  </section>
+  <section class="tarjeta" id="cierre">
+    <div class="logo-grande peq"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#d6336c"/><path d="M8 22V10l8 7 8-7v12" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Mou-te</h1>
+    <p class="url">moute.canoojson.dev</p>
+    <p class="ventajas" data-k="ventajas"></p>
+    <p class="legal" data-k="legal"></p>
+  </section>
+
+  <!-- Escenas con el móvil -->
+  <section id="escena">
+    <div class="textos">
+      <p class="antetitulo"></p>
+      <h2 class="titulo"></h2>
+      <p class="subtitulo"></p>
+    </div>
+    <div class="movil">
+      <div class="pantalla">
+        <img class="cap a" alt=""><img class="cap b" alt="">
+        <div class="toque"></div>
+      </div>
+      <div class="isla"></div>
+      <div class="acelerado"></div>
+    </div>
+    <p class="nooficial" data-k="nooficial"></p>
+  </section>
+</div>
+<script type="module" src="compositor.js"></script>
+</body>
+</html>

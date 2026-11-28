@@ -57,8 +57,25 @@ Vera↔Nord (30–120 ms por cálculo).
   «latido» de un píxel por fotograma; desplazamientos con rAF propio (el smooth nativo se cuelga).
 - Escena planificador probada en local: Mercat Central → La Pepica (bus 32), ~18 s de captura.
 
+## Lote (producción, 28-11 ~17:40, 9 estaciones de metro)
+Sin caché: 0,85–0,98 s (Worker 754–803 ms), 9/9 sin errores · con caché: 0,08–0,09 s (Worker 0–13 ms).
+Medida «después» por pantalla: ver promo/medida-despues.txt (si está incompleta, repetir:
+`cd promo && node scripts/medir-peticiones.mjs https://moute.canoojson.dev 120`).
+
+## Vídeo: estado
+- Escenas grabadas en producción (28-11 ~17:45): render/app/{mapa,parada,avisos,planificador,metro,sinconexion,tour}
+  (sinconexion ya corta la red ANTES de abrir el planificador: muestra «según el horario»).
+- Compositor: promo/compositor/ + lineas/horizontal.json + scripts/componer.mjs (TIEMPOS=… para vista previa).
+- Vista previa revisada: render/previa-h.jpg. Pendiente de corregir:
+  1. ◐/○ salen mal con Inter: dibujar los puntos con CSS (<i class="pt lleno|medio|vacio">) en lineas/*.json.
+  2. Planificador en producción: la 1.ª opción salió «afectada por incidencia» y el desplazamiento de t=16
+     enseña avisos en vez del paso a paso. Revisar render/plan-prod.jpg; quitar ese desplazamiento o elegir
+     otra opción (`tocar: '.opciones > *'` con `texto`), y regrabar `node scripts/capturar-app.mjs planificador`.
+- Música: Kevin MacLeod «Easy Lemon» (incompetech.com, CC BY 4.0, atribución obligatoria). Se descartaron las
+  pistas Suno de airpods-video: su CC0 no está claro.
+
 ## Siguiente paso exacto
-1. Cuando el Action de b0a6c62 esté desplegado: `cd promo && node scripts/medir-peticiones.mjs https://moute.canoojson.dev 120`
-   (medida «después») y medir el lote con/sin caché con curl; escribir la sección de capacidad en LEEME.md.
-2. Grabar todas las escenas en producción: `node scripts/capturar-app.mjs todas` (horario de servicio).
-3. Compositor del vídeo (HTML fotograma a fotograma con el móvil, textos y toques) y montaje con ffmpeg.
+1. Corregir los dos puntos de arriba y componer: `cd promo && node scripts/componer.mjs lineas/horizontal.json render/horizontal`.
+2. scripts/montar.sh (ffmpeg: fotogramas + música con fundido, 60 fps, libx264) y SRT es/en desde la línea de tiempo.
+3. LEEME.md de la app: sección de capacidad (antes/después, lote, minutos al día) y del tour.
+4. Vertical (lineas/vertical.json, ≤60 s, −14 LUFS), clips, miniatura, Instagram, textos, verificación, promo/LEEME.md.

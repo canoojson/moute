@@ -56,9 +56,9 @@ export const ESCENAS = [
   },
   {
     // Sin conexión: horarios y rutas siguen funcionando con los datos guardados en el móvil.
-    id: 'sinconexion', hash: `#/ir?${MERCAT}&d=39.4557563,-0.352552&dn=Ciutat%20de%20les%20Arts%20i%20les%20Ci%C3%A8ncies`,
+    id: 'sinconexion', hash: '#/ir?o=39.4699,-0.3763&on=Pla%C3%A7a%20de%20l%27Ajuntament&d=39.4893,-0.4816&dn=Aeroport%20de%20Val%C3%A8ncia',
     esperar: '.planificador', almacen: ALMACEN, calentar: 3, sinConexion: true, dur: 10,
-    acciones: [{ t: 1, tocar: '.seg button', texto: 'Salir a las' }, { t: 5.5, tocar: '.opciones > *' }],
+    acciones: [{ t: 4.5, tocar: '.opciones > *' }],
   },
   {
     // El tour de bienvenida de la primera visita.

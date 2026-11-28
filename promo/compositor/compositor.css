@@ -1,0 +1,71 @@
+@font-face { font-family: Inter; font-weight: 400; src: url(fuentes/inter-latin-400-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 500; src: url(fuentes/inter-latin-500-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 600; src: url(fuentes/inter-latin-600-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 700; src: url(fuentes/inter-latin-700-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 800; src: url(fuentes/inter-latin-800-normal.woff2); }
+
+:root { --rosa: #d6336c; --rosa-claro: #ff6b9a; --tinta: #fff; --tenue: rgba(255, 255, 255, 0.72); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+body { font-family: Inter, sans-serif; color: var(--tinta); -webkit-font-smoothing: antialiased; }
+
+#lienzo { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+body.v #lienzo { width: 1080px; height: 1920px; }
+
+/* Fondo de marca: oscuro con un resplandor rosa y trazos de líneas de transporte. */
+.fondo { position: absolute; inset: 0;
+  background:
+    radial-gradient(1100px 800px at 72% 42%, rgba(214, 51, 108, 0.42), transparent 62%),
+    radial-gradient(900px 700px at 8% 100%, rgba(120, 40, 200, 0.22), transparent 60%),
+    linear-gradient(160deg, #1c0a14 0%, #12070e 55%, #0a0509 100%); }
+.trazos { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.18; }
+.trazos path { fill: none; stroke: var(--rosa-claro); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 26; }
+
+.tarjeta, #escena { position: absolute; inset: 0; opacity: 0; }
+
+/* Portada y cierre */
+.tarjeta { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.logo-grande svg { width: 210px; height: 210px; filter: drop-shadow(0 30px 60px rgba(214, 51, 108, 0.55)); }
+.logo-grande.peq svg { width: 150px; height: 150px; }
+.tarjeta h1 { font-size: 150px; font-weight: 800; letter-spacing: -0.04em; margin: 28px 0 6px; }
+.lema { font-size: 46px; font-weight: 500; color: var(--tenue); margin: 0; max-width: 1400px; line-height: 1.25; }
+.url { font-size: 56px; font-weight: 700; color: var(--rosa-claro); margin: 0 0 26px; }
+.ventajas { font-size: 36px; font-weight: 500; color: var(--tinta); margin: 0 0 40px; }
+.legal { font-size: 24px; color: rgba(255, 255, 255, 0.55); margin: 0; max-width: 1300px; line-height: 1.4; }
+#cierre h1 { font-size: 110px; margin-top: 20px; }
+
+/* Escena: texto a la izquierda y móvil a la derecha (horizontal). */
+.textos { position: absolute; left: 150px; top: 50%; transform: translateY(-50%); width: 820px; }
+.antetitulo { font-size: 26px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rosa-claro); margin: 0 0 18px; }
+.titulo { font-size: 76px; line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 26px; }
+.subtitulo { font-size: 34px; line-height: 1.38; font-weight: 500; color: var(--tenue); margin: 0; }
+.subtitulo b { color: var(--tinta); font-weight: 700; }
+
+.movil { position: absolute; left: 1150px; top: 50%; width: 470px; height: 1004px; transform: translateY(-50%);
+  border-radius: 74px; background: linear-gradient(145deg, #3a3d44, #15161a 40%, #2a2c31);
+  box-shadow: 0 50px 120px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(255, 255, 255, 0.08) inset; }
+.pantalla { position: absolute; inset: 14px; border-radius: 61px; overflow: hidden; background: #fff; }
+.cap { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.isla { position: absolute; top: 30px; left: 50%; width: 118px; height: 34px; transform: translateX(-50%); border-radius: 20px; background: #050506; }
+.toque { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+  background: rgba(214, 51, 108, 0.35); border: 4px solid rgba(255, 255, 255, 0.95); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); opacity: 0; }
+.acelerado { position: absolute; top: -58px; right: 8px; font-size: 24px; font-weight: 700; color: var(--tenue); opacity: 0; }
+.nooficial { position: absolute; left: 150px; bottom: 54px; margin: 0; font-size: 22px; color: rgba(255, 255, 255, 0.5); }
+
+/* Vertical (Shorts, TikTok, Reels): texto arriba y móvil grande debajo. */
+body.v .lema { font-size: 50px; max-width: 900px; }
+body.v .tarjeta h1 { font-size: 140px; }
+body.v .ventajas { font-size: 40px; max-width: 900px; line-height: 1.35; }
+body.v .legal { font-size: 28px; max-width: 900px; }
+body.v .url { font-size: 58px; }
+body.v .textos { left: 80px; right: 80px; top: 120px; width: auto; transform: none; text-align: center; }
+body.v .antetitulo { font-size: 30px; margin-bottom: 14px; }
+body.v .titulo { font-size: 72px; margin-bottom: 18px; }
+body.v .subtitulo { font-size: 36px; }
+body.v .movil { left: 50%; top: 520px; width: 610px; height: 1304px; transform: translateX(-50%); border-radius: 92px; }
+body.v .pantalla { inset: 17px; border-radius: 76px; }
+body.v .isla { top: 38px; width: 150px; height: 42px; }
+body.v .toque { width: 84px; height: 84px; margin: -42px 0 0 -42px; }
+body.v .acelerado { top: -52px; font-size: 28px; }
+body.v .nooficial { left: 0; right: 0; bottom: 34px; text-align: center; font-size: 26px; }
+/* La parte de abajo del móvil se corta con el borde (más pantalla visible para el texto). */

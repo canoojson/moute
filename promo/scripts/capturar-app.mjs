@@ -44,11 +44,17 @@ async function grabar(esc) {
   });
   const errores = [];
   p.on('pageerror', (e) => errores.push(e.message));
-  await p.goto(`${BASE}/${esc.hash}`, { waitUntil: 'networkidle2', timeout: 90000 }).catch(() => {});
+  if (esc.sinConexion) {
+    // Se abre la app con conexión (como quien ya la usó), se corta la red y DESPUÉS se navega:
+    // todo lo que sale en pantalla se calcula ya sin conexión.
+    await p.goto(`${BASE}/#/`, { waitUntil: 'networkidle2', timeout: 90000 }).catch(() => {});
+    await p.waitForSelector('.inicio', { timeout: 30000 });
+    await p.setOfflineMode(true);
+    await p.evaluate((h) => { location.hash = h; }, esc.hash);
+  } else await p.goto(`${BASE}/${esc.hash}`, { waitUntil: 'networkidle2', timeout: 90000 }).catch(() => {});
   if (esc.esperar) await p.waitForSelector(esc.esperar, { timeout: 30000 });
   if (esc.antes) await esc.antes(p);
   await new Promise((r) => setTimeout(r, (esc.calentar ?? 4) * 1000)); // que llegue el tiempo real
-  if (esc.sinConexion) await p.setOfflineMode(true);
 
   const cdp = await p.createCDPSession();
   const avanzar = (ms) => new Promise((res) => {

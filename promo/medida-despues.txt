@@ -1,0 +1,2 @@
+{"nombre":"Mapa general","total":9,"porMin":4.5,"porRuta":{"/api/vehiculos":3,"/api/llegadas":1,"/api/avisos":0.5}}
+{"nombre":"Ficha de parada (Colón, metro)","total":9,"porMin":4.5,"porRuta":{"/api/llegadas":4,"/api/avisos":0.5}}
