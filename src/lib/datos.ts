@@ -112,6 +112,33 @@ export function sentidosLinea(d: Datos, linea: number): Sentido[] {
   return out.sort((a, b) => total(b) - total(a)).filter((s, i, arr) => i < 2 || total(s) > total(arr[0]) * 0.05).slice(0, 6);
 }
 
+const posEnPatron = (tt: Tt, p: number, parada: number) => {
+  const ini = tt.patParadasIni[p], n = tt.patParadasIni[p + 1] - ini;
+  for (let k = 0; k < n - 1; k++) if (tt.patParadas[ini + k] === parada) return k; // la última no cuenta: ahí no se sale
+  return -1;
+};
+const viajesPatron = (tt: Tt, p: number) => tt.patViajesIni[p + 1] - tt.patViajesIni[p];
+
+/** Paradas de un patrón, en orden. */
+export const paradasPatron = (d: Datos, p: number) => Array.from(d.tt.patParadas.subarray(d.tt.patParadasIni[p], d.tt.patParadasIni[p + 1]));
+
+/** Viajes que salen de `parada` en el sentido (0 si no sale ninguno desde ahí). */
+export function viajesDesde(d: Datos, s: Sentido, parada: number) {
+  return s.patrones.reduce((a, p) => a + (posEnPatron(d.tt, p, parada) >= 0 ? viajesPatron(d.tt, p) : 0), 0);
+}
+
+/**
+ * Patrón que se enseña de un sentido: el preferido si pasa por la parada, si no el de más viajes
+ * que sale de ella y, si ninguno sale de ella, el principal. (El principal puede ser otro ramal.)
+ */
+export function patronParaParada(d: Datos, s: Sentido, parada: number | null, preferido: number | null = null): number {
+  if (preferido !== null && s.patrones.includes(preferido) && (parada === null || posEnPatron(d.tt, preferido, parada) >= 0)) return preferido;
+  if (parada === null) return s.principal;
+  let mejor = -1;
+  for (const p of s.patrones) if (posEnPatron(d.tt, p, parada) >= 0 && (mejor < 0 || viajesPatron(d.tt, p) > viajesPatron(d.tt, mejor))) mejor = p;
+  return mejor >= 0 ? mejor : s.principal;
+}
+
 /** Horas de salida de un sentido en una parada concreta, para un día. */
 export function horarioSentido(d: Datos, s: Sentido, parada: number, dia: string): number[] {
   const { tt } = d;

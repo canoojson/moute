@@ -4,12 +4,13 @@ import { ahoraMadrid, fmtHora, OPERADORES } from '../../shared/datos.ts';
 import { ChipLinea, Directo, Seccion, TarjetaAviso, Vacio } from '../componentes';
 import { alternarLinea, apuntarReciente, esFavLinea, almacen } from '../lib/almacen';
 import { avisosDeLinea } from '../lib/api';
-import { datos, horarioSentido, mañana, sentidosLinea } from '../lib/datos';
+import { datos, horarioSentido, mañana, paradasPatron, patronParaParada, sentidosLinea, viajesDesde, type Sentido } from '../lib/datos';
 import { geometriaPatron } from '../mapa';
 import { ir, ruta, volver } from '../lib/ruta';
 import { resumenVehiculos } from '../lib/vehiculos';
 import { mapa } from '../App';
 
+const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const fechaInput = (dia: string) => `${dia.slice(0, 4)}-${dia.slice(4, 6)}-${dia.slice(6)}`;
 
 export function LineaVista({ id }: { id: string }) {
@@ -18,8 +19,21 @@ export function LineaVista({ id }: { id: string }) {
   const sentidos = li !== undefined ? sentidosLinea(d, li) : [];
   const paradaParam = ruta.value.params.get('parada');
   const paradaPedida = paradaParam ? d.paradaIdx.get(paradaParam) : undefined;
-  // Si venimos de una parada, empezamos por el sentido que pasa por ella.
-  const inicial = Math.max(0, paradaPedida !== undefined ? sentidos.findIndex((s) => s.paradas.includes(paradaPedida)) : 0);
+  // Si venimos de una salida concreta, su viaje dice el sentido y el ramal.
+  const viajeParam = Number(ruta.value.params.get('viaje') ?? NaN);
+  const patronPedido = Number.isInteger(viajeParam) && viajeParam >= 0 && viajeParam < d.tt.viajePatron.length
+    && d.tt.patLinea[d.tt.viajePatron[viajeParam]] === li ? d.tt.viajePatron[viajeParam] : null;
+  const inicial = (() => {
+    if (patronPedido !== null) { const k = sentidos.findIndex((s) => s.patrones.includes(patronPedido)); if (k >= 0) return k; }
+    // Si no, el sentido cuyo destino coincide con el del panel; si tampoco, el que más sale de esa parada.
+    const hacia = normalizar(ruta.value.params.get('hacia') ?? '');
+    const desdeAqui = (s: Sentido) => paradaPedida === undefined || viajesDesde(d, s, paradaPedida) > 0;
+    if (hacia) { const k = sentidos.findIndex((s) => desdeAqui(s) && normalizar(s.nombre) === hacia); if (k >= 0) return k; }
+    if (paradaPedida === undefined) return 0;
+    let mejor = 0, max = 0;
+    sentidos.forEach((s, k) => { const n = viajesDesde(d, s, paradaPedida); if (n > max) { max = n; mejor = k; } });
+    return mejor;
+  })();
   const sentido = useSignal(inicial);
   const hoy = ahoraMadrid().dia;
   const dia = useSignal(hoy);
@@ -28,6 +42,9 @@ export function LineaVista({ id }: { id: string }) {
   void almacen.value;
 
   const s = sentidos[sentido.value];
+  // Ramal que se enseña: el que pasa por la parada elegida (el principal puede no pasar por ella).
+  const patron = s ? patronParaParada(d, s, paradaHorario.value, patronPedido) : -1;
+  const paradas = s ? paradasPatron(d, patron) : [];
   useEffect(() => {
     if (li === undefined) return;
     apuntarReciente({ tipo: 'linea', id });
@@ -38,14 +55,14 @@ export function LineaVista({ id }: { id: string }) {
     m?.plan(null);
     m?.seleccionarLinea(li, s.patrones);
     m?.marcarParada(paradaHorario.value);
-    m?.encuadrar(geometriaPatron(d, s.principal));
+    m?.encuadrar(geometriaPatron(d, patron));
     return () => { mapa.value?.seleccionarLinea(null); mapa.value?.marcarParada(null); };
-  }, [id, sentido.value, mapa.value]);
+  }, [id, sentido.value, patron, mapa.value]);
 
   if (li === undefined || !s) return <div><button class="volver" onClick={volver}>‹ Volver</button><Vacio>Esa línea no tiene servicio en los horarios actuales.</Vacio></div>;
   const l = d.red.lineas[li];
   const fav = esFavLinea(id);
-  const pHorario = paradaHorario.value !== null && s.paradas.includes(paradaHorario.value) ? paradaHorario.value : s.paradas[0];
+  const pHorario = paradaHorario.value !== null && paradas.slice(0, -1).includes(paradaHorario.value) ? paradaHorario.value : paradas[0];
   const horas = horarioSentido(d, s, pHorario, dia.value);
   const porHora = new Map<number, number[]>();
   for (const h of horas) { const k = Math.floor(h / 3600); porHora.set(k, [...(porHora.get(k) ?? []), h]); }
@@ -87,7 +104,7 @@ export function LineaVista({ id }: { id: string }) {
 
       {pestaña.value === 'recorrido' ? (
         <ol class="recorrido" style={{ '--c': l.color }}>
-          {s.paradas.map((p) => {
+          {paradas.map((p) => {
             const st = d.red.paradas[p];
             const otras = st.lineas.filter((x) => x !== li && d.red.lineas[x].op !== l.op).slice(0, 4);
             return (
@@ -111,7 +128,7 @@ export function LineaVista({ id }: { id: string }) {
             <label class="selector">
               Desde
               <select value={pHorario} onChange={(e) => { paradaHorario.value = +(e.target as HTMLSelectElement).value; mapa.value?.marcarParada(paradaHorario.value); }}>
-                {s.paradas.slice(0, -1).map((p) => <option value={p}>{d.red.paradas[p].nombre}</option>)}
+                {paradas.slice(0, -1).map((p) => <option value={p}>{d.red.paradas[p].nombre}</option>)}
               </select>
             </label>
           </div>

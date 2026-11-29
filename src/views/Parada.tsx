@@ -113,7 +113,7 @@ export function ParadaVista({ id }: { id: string }) {
             {visibles.map((f) => {
               const l = f.linea !== null ? d.red.lineas[f.linea] : null;
               return (
-                <li class={`salida ${f.noPasa ? 'no-pasa' : ''}`} onClick={() => l && ir(`linea/${l.id}?parada=${id}`)}>
+                <li class={`salida ${f.noPasa ? 'no-pasa' : ''}`} onClick={() => l && ir(`linea/${l.id}?parada=${id}${f.viaje !== null ? `&viaje=${f.viaje}` : ''}&hacia=${encodeURIComponent(f.destino)}`)}>
                   {l ? <ChipLinea l={l} /> : <span class="chip-linea">{f.corto}</span>}
                   <span class="crece destino">{f.destino}
                     {f.noPasa && <small class="mal">Según el tiempo real, no pasa</small>}
