@@ -5,7 +5,9 @@
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
-  "routes": [{ "pattern": "moute.canoojson.dev", "custom_domain": true }],
+  // Sin "routes": moute.canoojson.dev lo sirve el servidor de casa por Cloudflare Tunnel y este Worker
+  // queda de respaldo. Si estuviera aquí, cada `wrangler deploy` (también el del Action diario) le
+  // devolvería el dominio al Worker. Para volver al Worker: scripts/volver-al-worker.sh del servidor.
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
