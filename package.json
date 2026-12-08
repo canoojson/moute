@@ -11,6 +11,8 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "data": "node tools/build-data.ts",
+    "auditar": "node tools/auditar-recorridos.ts",
+    "auditar:vehiculos": "vitest run test/vehiculos-directo.test.ts",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {

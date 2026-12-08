@@ -4,7 +4,7 @@ import { OPERADORES } from '../shared/datos.ts';
 import { Cargando } from './componentes';
 import { almacen, alternarFiltro } from './lib/almacen';
 import { avisos, refrescarAvisos } from './lib/api';
-import { datos, errorDatos, iniciarDatos } from './lib/datos';
+import { datos, errorDatos, iniciarDatos, paradasPatron } from './lib/datos';
 import { posicion } from './lib/geo';
 import { ir, ruta } from './lib/ruta';
 import { controlarVehiculos } from './lib/vehiculos';
@@ -39,7 +39,15 @@ export function App() {
     if (!d || mapa.peek() || !ref.current) return;
     const m = crearMapa(ref.current, d);
     m.alPulsarParada((i) => ir(`parada/${d.red.paradas[i].id}`));
-    m.alPulsarVehiculo((p) => { if (typeof p.linea === 'number') ir(`linea/${d.red.lineas[p.linea].id}`); });
+    m.alPulsarVehiculo((p) => {
+      // En la ficha de una parada, tocar un vehículo que pasa por ella lo sigue (solo se ve ese).
+      const r = ruta.peek(), i = r.vista === 'parada' && r.id ? d.paradaIdx.get(r.id) : undefined;
+      if (i !== undefined && typeof p.viaje === 'number' && !r.params.has('viaje') && paradasPatron(d, d.tt.viajePatron[p.viaje]).includes(i)) {
+        ir(`parada/${r.id}?viaje=${p.viaje}`);
+        return;
+      }
+      if (typeof p.linea === 'number') ir(`linea/${d.red.lineas[p.linea].id}`);
+    });
     m.filtrar(almacen.peek().filtros);
     mapa.value = m;
     controlarVehiculos(d, m);

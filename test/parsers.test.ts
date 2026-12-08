@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { emtAvisos, emtLlegadas, emtVehiculos, fgvAvisos, fgvLlegadas, mbAvisos, mbLlegadas, minutosDe } from '../worker/rt/parsers.ts';
 import { gravedadDe, parecido } from '../shared/tiempo-real.ts';
+import { paredMadridAUtc } from '../shared/datos.ts';
 
 const muestra = (n: string) => readFileSync(new URL(`./muestras/${n}`, import.meta.url), 'utf8');
 
@@ -25,7 +26,13 @@ describe('analizadores de tiempo real', () => {
 
   it('EMT: vehículos del Ayuntamiento', () => {
     const v = emtVehiculos({ features: [{ attributes: { gid: 1, linea: '07', trayecto: 'A - B', fecha: 1795876030000 }, geometry: { x: -0.37, y: 39.47 } }] });
-    expect(v[0]).toMatchObject({ op: 'emt', linea: '7', lat: 39.47, lon: -0.37, ts: 1795876030000 });
+    // 1795876030000 = 2026-11-28 13:47:10 «UTC», que en realidad es la hora de Madrid (UTC+1 en invierno).
+    expect(v[0]).toMatchObject({ op: 'emt', linea: '7', lat: 39.47, lon: -0.37, ts: 1795876030000 - 3600000 });
+  });
+
+  it('hora de pared de Madrid → UTC, en invierno y en verano', () => {
+    expect(paredMadridAUtc(Date.UTC(2026, 11, 8, 12, 0, 0))).toBe(Date.UTC(2026, 11, 8, 11, 0, 0));
+    expect(paredMadridAUtc(Date.UTC(2026, 6, 8, 12, 0, 0))).toBe(Date.UTC(2026, 6, 8, 10, 0, 0));
   });
 
   it('EMT: estado del servicio', () => {

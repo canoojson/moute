@@ -18,6 +18,13 @@ export async function llegadasLote(paradas: { op: Operador; cod: string }[]): Pr
   const p = paradas.slice(0, 16).map((x) => `${x.op}:${encodeURIComponent(x.cod)}`).join(',');
   return (await json<{ resultados: RespuestaLlegadas[] }>(`/api/llegadas/lote?p=${p}`)).resultados;
 }
+/** Muchos paneles: en lotes de 16 en paralelo (el tope de cada lote), en el mismo orden. */
+export async function llegadasEnLotes(paradas: { op: Operador; cod: string }[]): Promise<RespuestaLlegadas[]> {
+  const trozos: { op: Operador; cod: string }[][] = [];
+  for (let k = 0; k < paradas.length; k += 16) trozos.push(paradas.slice(k, k + 16));
+  const rs = await Promise.all(trozos.map((t) => llegadasLote(t).catch(() => t.map((x) => ({ op: x.op, parada: x.cod, obtenido: Date.now(), llegadas: [], error: 'sin conexión' })))));
+  return rs.flat();
+}
 export const vehiculosEmt = () => json<{ vehiculos: VehiculoRT[]; error?: string }>('/api/vehiculos/emt');
 export const vehiculosMb = (linea: string, paradas: string[]) =>
   json<{ vehiculos: VehiculoRT[] }>(`/api/vehiculos/mb?linea=${encodeURIComponent(linea)}&paradas=${paradas.map(encodeURIComponent).join(',')}`);

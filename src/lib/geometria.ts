@@ -1,8 +1,11 @@
 // Geometría de los recorridos: trazado de un patrón entre dos paradas y puntos a lo largo de él.
+import { alinearParadas, type Encaje } from '../../shared/alinear.ts';
 import { decodificarPolyline, distM } from '../../shared/datos.ts';
 import type { Datos } from './datos';
 
 type LL = [number, number]; // [lat, lon]
+/** A partir de esta distancia entre la parada y el trazado, el dibujo se desvía hasta la parada. */
+const LEJOS_M = 60;
 
 const cacheTz = new Map<number, LL[]>();
 function trazado(d: Datos, i: number): LL[] {
@@ -11,41 +14,28 @@ function trazado(d: Datos, i: number): LL[] {
   return v;
 }
 
-/** Proyección de un punto sobre la polilínea a partir de la posición `desde` (índice de segmento + fracción). */
-function proyectar(p: LL[], lat: number, lon: number, desde: number): { pos: number; punto: LL; d: number } {
-  const kx = Math.cos((lat * Math.PI) / 180);
-  const i0 = Math.floor(desde);
-  let mejor = { pos: desde, punto: p[i0], d: Infinity };
-  for (let i = i0; i < p.length - 1; i++) {
-    const ax = p[i][1] * kx, ay = p[i][0], bx = p[i + 1][1] * kx, by = p[i + 1][0];
-    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1e-12;
-    let t = ((lon * kx - ax) * dx + (lat - ay) * dy) / l2;
-    t = Math.max(i === i0 ? desde - i0 : 0, Math.min(1, t));
-    const x = ax + t * dx, y = ay + t * dy;
-    const dist = Math.hypot(lon * kx - x, lat - y);
-    if (dist < mejor.d) mejor = { pos: i + t, punto: [y, x / kx], d: dist };
-  }
-  return mejor;
+/** Segundos programados entre cada parada y la anterior (el máximo de los primeros viajes del patrón). */
+export function segundosEntreParadas(tt: Datos['tt'], p: number): number[] {
+  const n = tt.patParadasIni[p + 1] - tt.patParadasIni[p], f = tt.patHorasIni[p];
+  const viajes = Math.min(30, tt.patViajesIni[p + 1] - tt.patViajesIni[p]);
+  const out = new Array<number>(n).fill(0);
+  for (let v = 0; v < viajes; v++) for (let k = 1; k < n; k++) out[k] = Math.max(out[k], tt.horas[f + v * n + k] - tt.horas[f + v * n + k - 1]);
+  return out;
 }
 
 /** Posición (fraccionaria) de cada parada del patrón sobre su trazado, en orden. */
-const cachePos = new Map<number, { pts: LL[]; pos: { pos: number; punto: LL }[] } | null>();
+const cachePos = new Map<number, { pts: LL[]; pos: Encaje[] } | null>();
 function paradasSobreTrazado(d: Datos, p: number) {
   if (cachePos.has(p)) return cachePos.get(p)!;
   const { tt, red } = d;
   const tz = tt.patTrazado[p];
-  let r: { pts: LL[]; pos: { pos: number; punto: LL }[] } | null = null;
+  let r: { pts: LL[]; pos: Encaje[] } | null = null;
   if (tz >= 0) {
     const pts = trazado(d, tz);
-    const pos: { pos: number; punto: LL }[] = [];
-    let desde = 0, ok = true;
-    for (let k = tt.patParadasIni[p]; k < tt.patParadasIni[p + 1]; k++) {
-      const s = red.paradas[tt.patParadas[k]];
-      const pr = proyectar(pts, s.lat, s.lon, desde);
-      if (pr.d * 111000 > 400) { ok = false; break; } // el trazado no pasa por esta parada
-      pos.push(pr); desde = pr.pos;
-    }
-    if (ok) r = { pts, pos };
+    const paradas = Array.from(tt.patParadas.subarray(tt.patParadasIni[p], tt.patParadasIni[p + 1]), (i) => red.paradas[i]);
+    // Si alguna parada queda a más de 400 m del trazado, no encaja: se dibuja parada a parada.
+    const pos = alinearParadas(pts, paradas, 400, segundosEntreParadas(tt, p));
+    if (pos) r = { pts, pos };
   }
   cachePos.set(p, r);
   return r;
@@ -60,6 +50,11 @@ function tramoLL(d: Datos, p: number, desdePos: number, hastaPos: number): LL[] 
     const out: LL[] = [a.punto];
     for (let i = Math.floor(a.pos) + 1; i <= Math.floor(b.pos) && i < sp.pts.length; i++) out.push(sp.pts[i]);
     out.push(b.punto);
+    // Si el trazado empieza o acaba lejos de la cabecera (p. ej. una vía de OSM que no llega a la estación),
+    // se une con ella. Solo en los extremos de la variante, para que el dibujo y los vehículos coincidan.
+    const parada = (k: number): LL => { const s = red.paradas[tt.patParadas[tt.patParadasIni[p] + k]]; return [s.lat, s.lon]; };
+    if (desdePos === 0 && a.d > LEJOS_M) out.unshift(parada(0));
+    if (hastaPos === sp.pos.length - 1 && b.d > LEJOS_M) out.push(parada(hastaPos));
     return out;
   }
   const out: LL[] = [];

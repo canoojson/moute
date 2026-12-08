@@ -45,6 +45,39 @@ export function paradasParaAjustar(d: Datos, lineas: number[], general: boolean)
 }
 
 /**
+ * Paradas de control para ajustar TODA la red en la vista general: 3 por sentido principal de cada línea
+ * (a un 30, 60 y 90 % del recorrido: cada panel ve los vehículos que se le acercan). Orden fijo.
+ */
+const cacheCobertura = new WeakMap<Datos, number[]>();
+export function paradasCobertura(d: Datos): number[] {
+  let out = cacheCobertura.get(d);
+  if (out) return out;
+  const set = new Set<number>();
+  d.red.lineas.forEach((_, li) => {
+    for (const s of sentidosLinea(d, li).slice(0, 2)) {
+      const n = s.paradas.length;
+      if (n < 3) continue;
+      for (const f of [0.3, 0.6, 0.9]) set.add(s.paradas[Math.min(n - 2, Math.max(1, Math.round(f * (n - 1))))]);
+    }
+  });
+  out = [...set].sort((a, b) => a - b);
+  cacheCobertura.set(d, out);
+  return out;
+}
+
+/**
+ * Tanda de paradas de control que toca ahora. Va por turnos fijos en el tiempo (igual para todos los usuarios,
+ * así el servidor las sirve de su caché): cada `turnoMs`, las siguientes `cuantas`. En ~10 min se recorre la red.
+ */
+export function turnoCobertura(d: Datos, ms: number, turnoMs: number, cuantas: number, ops?: Set<string>): number[] {
+  const todas = paradasCobertura(d).filter((i) => !ops || ops.has(d.red.paradas[i].op));
+  if (!todas.length) return [];
+  const tandas = Math.ceil(todas.length / cuantas);
+  const k = Math.floor(ms / turnoMs) % tandas;
+  return todas.slice(k * cuantas, (k + 1) * cuantas);
+}
+
+/**
  * Une los emparejamientos de varias paradas en un retraso por viaje.
  * Si un viaje aparece en varios paneles, manda el de la estación a la que llega antes (la predicción más cercana).
  */

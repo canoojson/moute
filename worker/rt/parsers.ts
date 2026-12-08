@@ -1,4 +1,5 @@
 // Analizadores puros de las respuestas de cada operadora (probados en test/parsers.test.ts).
+import { paredMadridAUtc } from '../../shared/datos.ts';
 import { gravedadDe, normLinea, type Aviso, type LlegadaRT, type VehiculoRT } from '../../shared/tiempo-real.ts';
 
 const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -51,7 +52,8 @@ export function emtVehiculos(json: { features?: { attributes: Record<string, unk
     out.push({
       op: 'emt', id: String(a.gid ?? `${a.linea}-${f.geometry.x}`), linea: normLinea(String(a.linea ?? '')),
       lat: f.geometry.y, lon: f.geometry.x, destino: a.trayecto ? String(a.trayecto) : undefined,
-      ts: typeof a.fecha === 'number' ? a.fecha : null,
+      // «fecha» es la hora de Madrid escrita como si fuera UTC: se corrige para poder descartar posiciones viejas.
+      ts: typeof a.fecha === 'number' ? paredMadridAUtc(a.fecha) : null,
     });
   }
   return out;

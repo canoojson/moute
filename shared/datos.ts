@@ -176,6 +176,17 @@ export function ahoraMadrid(ms = Date.now()): { dia: string; seg: number } {
   return { dia: `${p.year}${p.month}${p.day}`, seg: +p.hour * 3600 + +p.minute * 60 + +p.second };
 }
 
+/**
+ * Convierte una «hora de pared» de Madrid guardada como si fuera UTC (lo que hace el GPS de EMT) en un instante real.
+ * Ej.: 12:00 en Madrid enviado como 12:00Z → 11:00Z en invierno, 10:00Z en verano.
+ */
+export function paredMadridAUtc(ms: number): number {
+  const { dia, seg } = ahoraMadrid(ms);
+  const comoUtc = Date.UTC(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6, 8)) + seg * 1000;
+  const desfase = comoUtc - Math.floor(ms / 1000) * 1000; // +1 h o +2 h
+  return ms - desfase;
+}
+
 /** ¿El servicio s funciona el día (número de día absoluto)? */
 export function servicioActivo(tt: Pick<Tt, 'servicios' | 'palabrasPorServicio' | 'diaBase' | 'dias'>, s: number, dia: number): boolean {
   const i = dia - diaNum(tt.diaBase);

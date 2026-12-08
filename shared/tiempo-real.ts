@@ -1,5 +1,5 @@
 // Tiempo real: formato normalizado que devuelve el Worker y emparejado con el horario (en el cliente).
-import { diaNum, servicioActivo, type Operador, type Red, type Tt } from './datos.ts';
+import { diaNum, distM, servicioActivo, type Operador, type Red, type Tt } from './datos.ts';
 import type { Overlay } from './raptor.ts';
 
 export interface LlegadaRT {
@@ -78,6 +78,8 @@ export interface Emparejada {
   /** Hora prevista según tiempo real (segundos, relativos al día de consulta). */
   hora: number;
   retraso: number | null;
+  /** Si la línea no tiene esta parada en su horario (desvío), parada cercana de su recorrido usada para situarla. */
+  paradaRef?: number;
 }
 
 /**
@@ -86,6 +88,7 @@ export interface Emparejada {
  */
 export function emparejar(
   red: Red, tt: Tt, parada: number, llegadas: LlegadaRT[], dia: string, ahora: number,
+  opciones: { amplio?: boolean; sinDesvio?: boolean } = {},
 ): { emparejadas: Emparejada[]; cancelados: number[] } {
   const diaN = diaNum(dia);
   const lineasParada = red.paradas[parada].lineas;
@@ -100,18 +103,49 @@ export function emparejar(
       const h = tt.horas[tt.patHorasIni[p] + (v - tt.patViajesIni[p]) * n + pos];
       for (const desf of [-86400, 0]) {
         const hr = h + desf;
-        if (hr < ahora - 1800 || hr > ahora + 4 * 3600) continue;
+        if (hr < ahora - (opciones.amplio ? 4 * 3600 : 1800) || hr > ahora + 4 * 3600) continue;
         if (!servicioActivo(tt, tt.viajeServicio[v], diaN + desf / 86400)) continue;
         cands.push({ v, linea: tt.patLinea[p], hora: hr, destino: `${red.destinos[tt.viajeDestino[v]]} ${ultima}`, usado: false });
       }
     }
   }
   cands.sort((a, b) => a.hora - b.hora);
+  // Modo amplio: viajes de la línea aunque el horario diga que hoy no circula (festivos en los que sí circula).
+  const cacheSin = new Map<string, Cand[]>();
+  const sinServicio = (nl: string): Cand[] => {
+    if (!opciones.amplio) return [];
+    let out = cacheSin.get(nl);
+    if (out) return out;
+    out = [];
+    const enCands = new Set(cands.map((c) => c.v));
+    for (let i = tt.parPatIni[parada]; i < tt.parPatIni[parada + 1]; i++) {
+      const p = tt.parPat[i], pos = tt.parPatPos[i];
+      if (normLinea(red.lineas[tt.patLinea[p]].corto) !== nl) continue;
+      const n = tt.patParadasIni[p + 1] - tt.patParadasIni[p];
+      if (pos === n - 1) continue;
+      const ultima = red.paradas[tt.patParadas[tt.patParadasIni[p + 1] - 1]].nombre;
+      const vistos = new Set<number>();
+      for (let v = tt.patViajesIni[p]; v < tt.patViajesIni[p + 1]; v++) {
+        const h = tt.horas[tt.patHorasIni[p] + (v - tt.patViajesIni[p]) * n + pos];
+        if (h < ahora - 4 * 3600 || h > ahora + 4 * 3600 || vistos.has(h) || enCands.has(v)) continue;
+        vistos.add(h); // un viaje por hora de paso (los de distintos días repiten horario)
+        out.push({ v, linea: tt.patLinea[p], hora: h, destino: `${red.destinos[tt.viajeDestino[v]]} ${ultima}`, usado: false });
+      }
+    }
+    cacheSin.set(nl, out);
+    return out;
+  };
   const emparejadas: Emparejada[] = [];
   const ordenadas = [...llegadas].sort((a, b) => a.min - b.min);
   for (const ll of ordenadas) {
-    const nl = normLinea(ll.linea);
-    const linea = lineasParada.find((l) => normLinea(red.lineas[l].corto) === nl) ?? null;
+    // La línea del panel; si no está tal cual, por su número base («161A» del panel de MetroBus = «161»).
+    let nl = normLinea(ll.linea);
+    let linea = lineasParada.find((l) => normLinea(red.lineas[l].corto) === nl) ?? null;
+    if (linea === null) {
+      const base = nl.replace(/[A-Z]+$/, '');
+      linea = base !== nl ? lineasParada.find((l) => normLinea(red.lineas[l].corto) === base) ?? null : null;
+      if (linea !== null) nl = base;
+    }
     const hora = ahora + ll.min * 60;
     let mejor: Cand | null = null, coste = Infinity;
     if (linea !== null) {
@@ -123,6 +157,32 @@ export function emparejar(
         if (d < -300 || d > 2400) continue;
         const k = (d >= 0 ? d : -d * 4) + (ll.destino && parecido(ll.destino, c.destino) < 0.5 ? 900 : 0);
         if (k < coste) { coste = k; mejor = c; }
+      }
+    }
+    // Modo amplio (mapa): si nada encaja, el viaje más cercano de la línea con hasta 3 h de retraso o 30 min
+    // de adelanto. Lo que importa es el recorrido: así el vehículo anunciado se pinta donde debe estar.
+    if (!mejor && linea !== null && opciones.amplio) {
+      for (const c of [...cands, ...sinServicio(nl)]) {
+        if (c.usado || normLinea(red.lineas[c.linea].corto) !== nl || c.hora > ahora + 4 * 3600) continue;
+        const d = hora - c.hora;
+        if (d < -1800 || d > 3 * 3600) continue;
+        const k = Math.abs(d) + (ll.destino && parecido(ll.destino, c.destino) < 0.5 ? 3600 : 0);
+        if (k < coste) { coste = k; mejor = c; }
+      }
+    }
+    // Línea que el horario no tiene en esta parada (desvío): se sitúa por la parada más cercana de su recorrido.
+    if (linea === null && opciones.amplio && !opciones.sinDesvio) {
+      const aqui = red.paradas[parada];
+      let otra = -1, dOtra = 800;
+      red.paradas.forEach((s, j) => {
+        if (j === parada || s.op !== aqui.op) return;
+        if (!s.lineas.some((l) => [nl, nl.replace(/[A-Z]+$/, '')].includes(normLinea(red.lineas[l].corto)))) return;
+        const dm = distM(aqui.lat, aqui.lon, s.lat, s.lon);
+        if (dm < dOtra) { dOtra = dm; otra = j; }
+      });
+      if (otra >= 0) {
+        const e = emparejar(red, tt, otra, [ll], dia, ahora, { amplio: true, sinDesvio: true }).emparejadas[0];
+        if (e && e.viaje !== null) { emparejadas.push({ ...e, hora, paradaRef: otra }); continue; }
       }
     }
     if (mejor) mejor.usado = true;

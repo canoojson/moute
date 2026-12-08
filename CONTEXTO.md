@@ -36,7 +36,7 @@ PWA pública, sin login, de transporte público de València: **EMT, Metrovalenc
 - **Último trabajo hecho:**
   - Las posiciones estimadas de los vehículos siguen el trazado real.
   - Se corrigen con el retraso de los paneles de llegada (`src/lib/ajuste.ts` y `src/lib/vehiculos.ts`).
-  - En el mapa: ● real, ◐ ajustada con paneles, ○ solo horario.
+  - En el mapa: ● real, ◐ ajustada con paneles, ○ solo horario (cada vehículo con icono de autobús, tranvía o metro y su línea).
 
 ### Detalles técnicos que conviene saber
 

@@ -8,7 +8,7 @@ interface Paso { titulo: string; texto: preact.ComponentChildren; objetivo?: str
 
 export const PASOS: Paso[] = [
   { titulo: 'Te damos la bienvenida a Mou-te', texto: <>Horarios, tiempo real y rutas de <b>EMT</b>, <b>Metrovalencia</b> y <b>MetroBus</b> en una sola app. Es una app independiente y no oficial. Son seis pasos rápidos.</> },
-  { titulo: 'El mapa, en directo', objetivo: '.filtros-mapa', texto: <>Los metros, tranvías y buses se mueven por el mapa. <b>●</b> posición real por GPS, <b>◐</b> estimada y ajustada con los paneles de llegada, <b>○</b> solo según el horario. Con estos botones eliges qué ver.</> },
+  { titulo: 'El mapa, en directo', objetivo: '.filtros-mapa', texto: <>Los metros, tranvías y buses se mueven por el mapa, cada uno con su icono y su línea. Relleno: posición real por GPS; medio relleno: estimada y ajustada con los paneles de llegada; hueco: solo según el horario. Con estos botones eliges qué ver.</> },
   { titulo: 'Busca una parada, línea o lugar', objetivo: '.busqueda-falsa', texto: <>Abre una parada para ver las próximas llegadas en directo, o una línea para ver su recorrido y sus vehículos. También puedes tocar cualquier parada del mapa.</> },
   { titulo: 'De puerta a puerta', objetivo: '.adonde', texto: <>Escribe una dirección, un local o unas coordenadas y te damos las combinaciones paso a paso, con el tiempo real y dibujadas en el mapa. Puedes salir ahora, salir a una hora o llegar a una hora.</> },
   { titulo: 'Tus sitios y favoritos', objetivo: '.atajos', texto: <>Guarda casa y trabajo para ir con un toque. En cada parada o línea, la ★ la guarda en favoritos. Todo se queda solo en este dispositivo.</> },

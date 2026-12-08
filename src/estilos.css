@@ -35,8 +35,12 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); overscroll-behavior: none; }
-button { font: inherit; color: inherit; cursor: pointer; }
+/* Sin zoom de la página (pellizco ni doble toque): el mapa sigue teniendo su propio zoom. */
+html, body { touch-action: pan-x pan-y; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 input, select { font: inherit; color: inherit; }
+/* iOS amplía la página al enfocar un campo con letra de menos de 16 px. */
+input, select, textarea { font-size: max(16px, 1em); }
 a { color: var(--acento); }
 h2, h3, h4 { margin: 0; }
 
@@ -321,3 +325,11 @@ h2, h3, h4 { margin: 0; }
 .tour-botones { display: flex; align-items: center; gap: 8px; }
 .tour-botones .boton { padding: 9px 16px; }
 @media (prefers-reduced-motion: reduce) { .tour-foco { transition: none; } }
+
+/* Vehículo seguido desde una parada */
+.seguido { margin-top: 16px; padding: 14px; border-radius: var(--radio); background: var(--fondo2); }
+.seguido-cab { display: flex; align-items: center; gap: 10px; }
+.seguido-cab .destino { font-weight: 600; }
+.seguido-donde { margin: 10px 0 4px; font-size: 15px; }
+.seguido .acciones { margin-top: 12px; }
+.seguido .boton.secundario { background: var(--fondo); }

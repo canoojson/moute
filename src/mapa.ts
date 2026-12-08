@@ -1,5 +1,5 @@
 // Mapa (MapLibre + OpenFreeMap): capas de líneas, paradas, vehículos y la ruta elegida.
-import { LngLatBounds, Map as MLMap, Marker, NavigationControl, setWorkerUrl, type FilterSpecification, type GeoJSONSource, type MapLayerMouseEvent, type MapMouseEvent } from 'maplibre-gl';
+import { LngLatBounds, Map as MLMap, Marker, NavigationControl, setWorkerUrl, type ExpressionSpecification, type FilterSpecification, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import urlWorkerMapa from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
@@ -8,6 +8,7 @@ setWorkerUrl(urlWorkerMapa);
 import type { Itinerario } from '../shared/raptor.ts';
 import type { Datos } from './lib/datos';
 import { geometriaPatron } from './lib/geometria';
+import { dibujarIcono } from './lib/iconos';
 
 type FC = GeoJSON.FeatureCollection;
 const vacia = (): FC => ({ type: 'FeatureCollection', features: [] });
@@ -18,6 +19,8 @@ export interface Mapa {
   listo: Promise<void>;
   filtrar(ops: { emt: boolean; fgv: boolean; mb: boolean }): void;
   seleccionarLinea(linea: number | null, patrones?: number[]): void;
+  /** Resalta solo un trozo de un patrón (del vehículo seguido hasta la parada). */
+  resaltarTramo(patron: number, desde: number, hasta: number): void;
   marcarParada(parada: number | null): void;
   vehiculos(fc: FC): void;
   plan(it: Itinerario | null, pie?: Map<number, [number, number][]>, extremos?: { o: [number, number]; d: [number, number] }): void;
@@ -82,14 +85,25 @@ export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
     type: 'FeatureCollection',
     features: red.paradas.map((s, i) => ({
       type: 'Feature', id: i,
-      properties: { i, op: s.op, nombre: s.nombre, rail: s.op === 'fgv' ? 1 : 0, color: s.op === 'fgv' ? red.lineas[s.lineas[0]]?.color ?? '#f39200' : s.op === 'emt' ? '#e30613' : '#d4a900' },
+      properties: {
+        i, op: s.op, nombre: s.nombre, rail: s.op === 'fgv' ? 1 : 0,
+        color: s.op === 'fgv' ? red.lineas[s.lineas[0]]?.color ?? '#f39200' : s.op === 'emt' ? '#e30613' : '#d4a900',
+        // Icono: poste de autobús, o estación de tranvía (si todas sus líneas son de tranvía) o de metro.
+        tipo: s.op !== 'fgv' ? 'bus' : s.lineas.every((l) => red.lineas[l].tipo === 0) ? 'tram' : 'metro',
+      },
       geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
     })),
   };
 
   const listo = new Promise<void>((res) => {
+    const fondo = oscuro() ? '#1d1f24' : '#ffffff';
+    // Iconos de vehículos y paradas: se dibujan la primera vez que el mapa los necesita.
+    m.on('styleimagemissing', (e: { id: string }) => {
+      if (m.hasImage(e.id)) return;
+      const ico = dibujarIcono(e.id, fondo);
+      if (ico) m.addImage(e.id, ico.img, { pixelRatio: ico.pixelRatio });
+    });
     m.on('load', () => {
-      const fondo = oscuro() ? '#1d1f24' : '#ffffff';
       m.addSource('lineas', { type: 'geojson', data: lineasFC });
       m.addSource('paradas', { type: 'geojson', data: paradasFC });
       m.addSource('sel', { type: 'geojson', data: vacia() });
@@ -110,12 +124,14 @@ export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
         paint: { 'line-color': fondo, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5, 16, 12] } });
       m.addLayer({ id: 'sel', type: 'line', source: 'sel', layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: { 'line-color': ['get', 'color'], 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 7] } });
-      m.addLayer({ id: 'paradas-bus', type: 'circle', source: 'paradas', filter: ['==', ['get', 'rail'], 0], minzoom: 13.5,
-        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 2.2, 17, 6], 'circle-color': fondo, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 13.5, 1, 17, 2.5] } });
-      m.addLayer({ id: 'paradas-rail', type: 'circle', source: 'paradas', filter: ['==', ['get', 'rail'], 1], minzoom: 10,
-        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 5, 17, 8], 'circle-color': fondo, 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 17, 3.5] } });
+      // Paradas con icono (poste de bus o estación), más grandes que los antiguos círculos para pulsarlas bien.
+      const iconoParada: ExpressionSpecification = ['concat', 'p:', ['get', 'tipo'], ':', ['get', 'color']];
+      m.addLayer({ id: 'paradas-bus', type: 'symbol', source: 'paradas', filter: ['==', ['get', 'rail'], 0], minzoom: 14,
+        layout: { 'icon-image': iconoParada, 'icon-size': ['interpolate', ['linear'], ['zoom'], 14, 0.72, 16, 1, 18, 1.2], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      m.addLayer({ id: 'paradas-rail', type: 'symbol', source: 'paradas', filter: ['==', ['get', 'rail'], 1], minzoom: 10,
+        layout: { 'icon-image': iconoParada, 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.5, 12, 0.75, 14, 1.05, 16, 1.3, 18, 1.45], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
       m.addLayer({ id: 'paradas-rail-nombre', type: 'symbol', source: 'paradas', filter: ['==', ['get', 'rail'], 1], minzoom: 13,
-        layout: { 'text-field': ['get', 'nombre'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-font': ['Noto Sans Regular'] },
+        layout: { 'text-field': ['get', 'nombre'], 'text-size': 11, 'text-offset': [0, 1.35], 'text-anchor': 'top', 'text-optional': true, 'text-font': ['Noto Sans Regular'] },
         paint: { 'text-color': oscuro() ? '#e8e8e8' : '#333', 'text-halo-color': fondo, 'text-halo-width': 1.4 } });
       m.addLayer({ id: 'plan-pie', type: 'line', source: 'plan', filter: ['==', ['get', 'pie'], 1], layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': oscuro() ? '#cfd3da' : '#555b66', 'line-width': 3.5, 'line-dasharray': [0.1, 1.8] } });
@@ -126,27 +142,44 @@ export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
       m.addLayer({ id: 'plan-puntos', type: 'circle', source: 'plan', filter: ['==', ['geometry-type'], 'Point'],
         paint: { 'circle-radius': ['match', ['get', 'tipo'], 'extremo', 8, 5], 'circle-color': ['match', ['get', 'tipo'], 'extremo', ['get', 'color'], fondo], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 3 } });
       m.addLayer({ id: 'parada-sel', type: 'circle', source: 'parada-sel',
-        paint: { 'circle-radius': 10, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': oscuro() ? '#fff' : '#111', 'circle-stroke-width': 3 } });
-      m.addLayer({ id: 'vehiculos', type: 'circle', source: 'vehiculos',
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 5, 15, 11],
-          // Real: relleno con borde blanco. Ajustado con paneles: semirrelleno. Solo horario: hueco.
-          'circle-color': ['case', ['==', ['get', 'ajustado'], 1], ['get', 'color'], ['==', ['get', 'estimado'], 1], fondo, ['get', 'color']],
-          'circle-stroke-color': ['case', ['==', ['get', 'estimado'], 1], ['get', 'color'], '#ffffff'],
-          'circle-stroke-width': ['case', ['==', ['get', 'estimado'], 1], 2.5, 2],
-          'circle-opacity': ['case', ['==', ['get', 'ajustado'], 1], 0.45, ['==', ['get', 'estimado'], 1], 0.85, 1],
+        paint: { 'circle-radius': 17, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': oscuro() ? '#fff' : '#111', 'circle-stroke-width': 3 } });
+      // Vehículos: píldora con pictograma (autobús, tranvía o metro) y número de línea; ver lib/iconos.ts.
+      m.addLayer({ id: 'vehiculos', type: 'symbol', source: 'vehiculos',
+        layout: {
+          'icon-image': ['concat', 'v:', ['get', 'tipo'], ':',
+            ['case', ['==', ['get', 'ajustado'], 1], 'a', ['==', ['get', 'estimado'], 1], 'e', 'r'], ':',
+            ['get', 'color'], ':', ['get', 'texto'], ':', ['get', 'corto']],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 12, 0.7, 14, 0.9, 16, 1],
+          'icon-allow-overlap': true, 'icon-ignore-placement': true,
+          // Encima, los de GPS; debajo, los estimados.
+          'symbol-sort-key': ['+', ['get', 'estimado'], ['get', 'ajustado']],
         } });
-      m.addLayer({ id: 'vehiculos-txt', type: 'symbol', source: 'vehiculos', minzoom: 11.5,
-        layout: { 'text-field': ['get', 'corto'], 'text-size': ['interpolate', ['linear'], ['zoom'], 11.5, 8, 15, 11], 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': true },
-        paint: { 'text-color': ['case', ['==', ['get', 'ajustado'], 1], oscuro() ? '#ffffff' : '#111111', ['==', ['get', 'estimado'], 1], ['get', 'color'], ['get', 'texto']] } });
 
-      for (const capa of ['paradas-bus', 'paradas-rail']) {
-        m.on('click', capa, (e: MapLayerMouseEvent) => { if (alPunto) return; const f = e.features?.[0]; if (f) alParada(f.properties!.i as number); });
-        m.on('mouseenter', capa, () => { m.getCanvas().style.cursor = 'pointer'; });
-        m.on('mouseleave', capa, () => { m.getCanvas().style.cursor = ''; });
-      }
-      m.on('click', 'vehiculos', (e: MapLayerMouseEvent) => { if (alPunto) return; const f = e.features?.[0]; if (f) alVehiculo(f.properties as Record<string, unknown>); });
-      m.on('click', (e: MapMouseEvent) => { if (alPunto) { const fn = alPunto; fn(e.lngLat.lat, e.lngLat.lng); } });
+      // Pulsar: se busca la parada o el vehículo más cercano en un margen generoso alrededor del dedo.
+      const CAPAS_PULSABLES = ['vehiculos', 'paradas-rail', 'paradas-bus'];
+      const masCercano = (p: { x: number; y: number }, margen: number) => {
+        const capas = CAPAS_PULSABLES.filter((c) => m.getLayer(c));
+        const fs = m.queryRenderedFeatures([[p.x - margen, p.y - margen], [p.x + margen, p.y + margen]], { layers: capas });
+        let mejor: (typeof fs)[number] | null = null, dMejor = Infinity;
+        for (const f of fs) {
+          if (f.geometry.type !== 'Point') continue;
+          const q = m.project(f.geometry.coordinates as [number, number]);
+          const dist = Math.hypot(q.x - p.x, q.y - p.y) - (f.layer.id === 'vehiculos' ? 4 : 0); // a igualdad, el vehículo
+          if (dist < dMejor) { dMejor = dist; mejor = f; }
+        }
+        return mejor;
+      };
+      m.on('click', (e: MapMouseEvent) => {
+        if (alPunto) { const fn = alPunto; fn(e.lngLat.lat, e.lngLat.lng); return; }
+        const f = masCercano(e.point, 22);
+        if (!f) return;
+        if (f.layer.id === 'vehiculos') alVehiculo(f.properties as Record<string, unknown>);
+        else alParada(f.properties!.i as number);
+      });
+      m.on('mousemove', (e: MapMouseEvent) => {
+        if (alPunto) return;
+        m.getCanvas().style.cursor = masCercano(e.point, 10) ? 'pointer' : '';
+      });
       res();
     });
   });
@@ -165,8 +198,8 @@ export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
         m.setFilter('paradas-bus', ['all', ['==', ['get', 'rail'], 0], f]);
         m.setFilter('paradas-rail', ['all', ['==', ['get', 'rail'], 1], f]);
         m.setFilter('paradas-rail-nombre', ['all', ['==', ['get', 'rail'], 1], f]);
-        m.setFilter('vehiculos', f);
-        m.setFilter('vehiculos-txt', f);
+        // El vehículo que se sigue desde una parada se ve aunque su operadora esté oculta.
+        m.setFilter('vehiculos', ['any', ['==', ['get', 'op'], 'seguido'], f]);
       });
     },
     seleccionarLinea(linea, patrones) {
@@ -179,6 +212,16 @@ export function crearMapa(contenedor: HTMLElement, d: Datos): Mapa {
         }
         fuente('sel')?.setData(fc);
         hayLinea = linea !== null;
+        opacidad();
+      });
+    },
+    resaltarTramo(p, desde, hasta) {
+      listo.then(() => {
+        const l = red.lineas[tt.patLinea[p]];
+        const fc = vacia();
+        if (hasta > desde) fc.features.push({ type: 'Feature', properties: { color: l.color }, geometry: { type: 'LineString', coordinates: geometriaPatron(d, p, desde, hasta) } });
+        fuente('sel')?.setData(fc);
+        hayLinea = true;
         opacidad();
       });
     },
